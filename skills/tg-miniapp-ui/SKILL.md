@@ -6,7 +6,7 @@ license: MIT
 
 # tg-miniapp-ui
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026), Mini Apps page, `telegram-web-app.js?64`.
+Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026), Mini Apps page, `telegram-web-app.js?64`. The Bot API 10.4 and 10.5 changelogs change nothing here (checked 2026-12-02).
 
 ## Not verified live
 
@@ -140,7 +140,7 @@ Responsive and mobile-first; interactive elements that mimic native ones; labels
 
 ## Device check
 
-Run on a real iPhone and a real Android phone, light and dark theme. The check is done when every line has passed on both.
+Run on a real iPhone and a real Android phone, light and dark theme. The check is done when lines 1–5 have passed on both and line 6 on a low-end Android phone.
 
 1. Open from each launch path you ship; the first screen has no blank area and no overlap with Telegram controls.
 2. Switch the system theme while the app is open; all colors follow.

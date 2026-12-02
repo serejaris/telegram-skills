@@ -1,6 +1,6 @@
 ---
 name: tg-markdown-to-rich
-description: "Use when converting Markdown documents, reports, or any text content into a Telegram Rich Message for delivery via a bot. Triggers: \"send markdown to Telegram\", \"convert doc to rich message\", \"publish report to bot\", \"format markdown for sendRichMessage\", \"telegram rich message from file\". Produces an InputRichMessage JSON object ready for Telegram Bot API 10.2 sendRichMessage, including file_id, URL, and multipart upload media bindings."
+description: "Use when converting an existing Markdown file or stdin into a Telegram Rich Message (InputRichMessage.markdown) for sendRichMessage, including file_id, URL, and multipart upload media bindings. Triggers: \"send markdown to Telegram\", \"convert doc to rich message\", \"telegram rich message from file\"."
 license: MIT
 ---
 
@@ -72,11 +72,12 @@ or `has_spoiler` on a photo:
 | Code | Meaning |
 |---|---|
 | `0` | Converted, or sent and acknowledged |
-| `1` | Definite failure — limit exceeded, bad binding, or a 4xx from Telegram |
-| `2` | **Unknown outcome** — 429, 5xx, or a transport failure during `--send` |
+| `1` | Definite failure — limit exceeded, bad binding, or a 4xx other than 429 from Telegram |
+| `2` | Bad command-line arguments, before anything is sent; or during `--send` an **unknown delivery outcome** (5xx, a non-JSON body, a transport failure) or a 429, which the script reports the same way |
 
-Code `2` is not a retry signal. The message may already be in the chat; resending duplicates
-it. Check the target chat before any second attempt.
+After `--send`, code `2` is not a retry signal. Read stderr: a 429 was not applied, so wait its
+`retry_after` and resend (`tg-bot-ops`). Anything else may already be in the chat; resending
+duplicates it. Check the target chat before any second attempt.
 
 Output is a JSON object:
 
@@ -129,14 +130,16 @@ Pass this as the `rich_message` parameter to `sendRichMessage`.
 
 ---
 
-## Limits enforced (exit 1 on violation)
+## Local preflight estimates (exit 1 on violation)
+
+The script counts characters of the normalized Markdown source and estimates blocks and depth by heuristics; Telegram counts the parsed message. Passing here is a good sign, not a guarantee.
 
 | Limit | Value |
 |---|---|
 | Max characters (UTF-8) | 32 768 |
 | Max blocks (incl. nested) | 500 |
 | Max nesting depth | 16 |
-| Max media blocks | 50 |
+| Max media bindings in `media` (Telegram's limit of 50 attachments also counts direct URLs) | 50 |
 | Max table columns | 20 |
 
 ---
@@ -151,8 +154,8 @@ Pass this as the `rich_message` parameter to `sendRichMessage`.
 | Nested blocks inside table cells | GFM spec disallows this; content treated as inline text (Telegram cells accept only inline formatting) |
 | Other non-HTTP media URI | Warning to stderr; passed through for Telegram validation |
 | `<tg-map>` HTML tag | Passed through unchanged; not generatable from plain Markdown |
-| `RichBlockThinking` | Not producible from Markdown (only valid in `sendRichMessageDraft`) |
-| HTML tags not in Rich HTML spec | Passed through; Telegram will ignore unknown tags |
+| `<tg-thinking>` | Passed through like any HTML tag; valid only in `sendRichMessageDraft`, so remove it before `sendRichMessage` or `--send` |
+| HTML tags not in Rich HTML spec | Passed through; how Telegram treats an unknown tag isn't documented, so check the result |
 
 ---
 

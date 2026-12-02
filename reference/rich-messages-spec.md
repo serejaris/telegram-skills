@@ -22,7 +22,7 @@ Primary source: [changelog](https://core.telegram.org/bots/api-changelog).
 
 Primary sources: [InlineKeyboardButton](https://core.telegram.org/bots/api#inlinekeyboardbutton), [RichMessageButton](https://core.telegram.org/bots/api#richmessagebutton), [InputRichBlockButtons](https://core.telegram.org/bots/api#inputrichblockbuttons), [InputRichBlockTable](https://core.telegram.org/bots/api#inputrichblocktable).
 
-- Inline keyboard `style`: `danger` (red), `success` (green), `primary` (blue). Omit for the app default. `link` is invalid on inline keyboard buttons.
+- Inline keyboard `style` (since 9.4, not new in 10.3): `danger` (red), `success` (green), `primary` (blue). Omit for the app default. `link` is invalid on inline keyboard buttons.
 - RichMessageButton accepts `danger`, `success`, `primary`, and `link`; `link` is allowed only with `callback_data`. Rich button text may contain plain text, custom emoji, and date-time entities. Exactly one action is required; callback data is 1–64 bytes.
 - InputRichBlockButtons: `{"type":"buttons","buttons":[RichMessageButton,...],"align":"left"}`. One row contains 1–8 buttons. Optional alignment: `left`, `center`, `right`.
 - Tables accept `is_compact: true`. Every cell requires `align` (`left|center|right`) and `valign` (`top|middle|bottom`); omitted cell text makes it invisible.
@@ -78,7 +78,7 @@ Sends a rich message. If the message contains a block with a media element, the 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | business_connection_id | String | Optional | Unique identifier of the business connection on behalf of which the message will be sent. A bot can send rich messages on behalf of a business account only if the corresponding user can send rich messages. |
-| chat_id | Integer or String | **Yes** | Unique identifier for the target chat or username of the target bot, supergroup or channel in the format `@username` |
+| chat_id | Integer or String | Optional | Unique identifier for the target chat or username of the target bot, supergroup or channel in the format `@username`; required unless the message is sent as an ephemeral reply to a callback query (10.4) |
 | message_thread_id | Integer | Optional | Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only |
 | direct_messages_topic_id | Integer | Optional | Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat |
 | ephemeral_message_parameters | EphemeralMessageParameters | Optional | Parameters of the ephemeral message to send (10.3) |
@@ -294,7 +294,7 @@ Used in the results of inline queries, guest queries and Web App queries.
 A rich formatted text. It can be:
 - a **String** for plain text;
 - an **Array of RichText**, which concatenates the texts;
-- **any of the types below** (26 types).
+- **any of the types below**.
 
 **All subtypes:** RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextDateTime, RichTextTextMention, RichTextSubscript, RichTextSuperscript, RichTextMarked, RichTextCode, RichTextCustomEmoji, RichTextMathematicalExpression, RichTextUrl, RichTextEmailAddress, RichTextPhoneNumber, RichTextBankCardNumber, RichTextTonAddress, RichTextMention, RichTextHashtag, RichTextCashtag, RichTextBotCommand, RichTextButton, RichTextAnchor, RichTextAnchorLink, RichTextReference, RichTextReferenceLink
 
@@ -1096,7 +1096,7 @@ Supported tags:
 - `<table bordered striped compact><caption>...</caption><tr><th>...</th><td colspan="2" rowspan="2" align="left" valign="top">...</td></tr></table>` — table
 - `<details>` / `<details open>` — collapsible block with `<summary>`
 - `<tg-math-block>LaTeX</tg-math-block>` — block formula
-- `<tg-button type="url" url="https://t.me">...</tg-button>` — inline button; `type` is `url`, `callback_data`, `web_app`, `login_url`, `switch_inline_query`, `switch_inline_query_current_chat`, `switch_inline_query_chosen_chat`, `copy_text`, or `disabled`
+- `<tg-button type="url" url="https://t.me">...</tg-button>` — button inside rich text; `type` is `url`, `callback_data`, `web_app`, `login_url`, `switch_inline_query`, `switch_inline_query_current_chat`, `switch_inline_query_chosen_chat`, `copy_text`, or `disabled`
 - `<tg-button-row align="left">...</tg-button-row>` — button row
 
 `<tg-thinking>Thinking...</tg-thinking>` is available only in `sendRichMessageDraft`.
@@ -1180,7 +1180,7 @@ The formatting rules allow custom emoji for bots that purchased additional usern
 
 ### sendRichMessage and allow_paid_broadcast
 
-- With `allow_paid_broadcast: True`, up to 1000 messages per second are allowed for **0.1 Telegram Stars** per message, withdrawn from the bot's balance.
+- With `allow_paid_broadcast: True`, up to 1000 messages per second are allowed. Each successfully broadcast message above the free 30 per second costs **0.1 Telegram Stars** from the bot's balance; eligibility is in `tg-bot-ops`, Paid broadcasts.
 
 ### Message.rich_message
 

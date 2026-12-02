@@ -1,6 +1,6 @@
 ---
 name: tg-operator-cards
-description: "Use when a bot reports one event to the person who runs it — a payment, an order, an enrollment, a moderation decision — in an admin chat or a private chat with the owner. Shapes the message as a card read in two seconds on a phone: outcome and person on the first line, one fact per line, a status footer after the decision. Use tg-rich-messages for tables and long reports."
+description: "Use when turning the facts of one bot event — a payment, an order, an enrollment, a moderation decision — into a card for the person who runs the bot, in an admin chat or a private chat with the owner: a review card awaiting a decision or a receipt, read in two seconds on a phone."
 license: MIT
 ---
 
@@ -12,7 +12,7 @@ Not for messages to customers, digests of many events ([`tg-rich-digest`](../tg-
 
 ## Rules
 
-1. **First line: outcome and person.** It must make sense alone in a notification preview: `✅ Enrolled: Ada (@ada)`. Bold the outcome and the name. A review card starts with the thing to decide: `🧾 Order #482`.
+1. **First line: outcome and person in a receipt, the item to decide in a review card.** It must make sense alone in a notification preview: `✅ Enrolled: Ada (@ada)`, `🧾 Order #482` with the person on the next line. Bold the outcome and the name.
 2. **One fact per line.** Each line starts with one emoji that names the kind of fact: 🧾 order or application, 💳 money, ✉️ delivery to the person. The same emoji means the same kind of fact in every card of the bot. No blank lines inside a block.
 3. **Label first, value second.** Bold only the values the operator checks against another system: the amount, the order number. Put values the operator copies in `<code>`: product code, ticket code, ID.
 4. **A problem takes the place of the normal line.** Where the card would say what went fine, put ⚠️, what failed, and the next step in one sentence. The card keeps its shape, so the warning line is the one that looks different.

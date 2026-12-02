@@ -21,7 +21,7 @@ A map with no code. Absence from Bot API was established from the [method list](
 | Scheduled post | no; `SCHEDULE_BOT_NOT_ALLOWED`. Run your own timer | `schedule_date` on `messages.sendMessage`, `messages.sendMedia` | long-standing | 2026-10-30 | https://core.telegram.org/method/messages.sendMessage |
 | Repeating scheduled post | no | `schedule_repeat_period`, Premium, one message, seven fixed intervals from 1 day to 365 days | 2025-11-19 | 2026-10-30 | https://core.telegram.org/api/scheduled-messages |
 | Channel stats | no; `Message` has no view or forward counter | `stats.getBroadcastStats`, `stats.getMessageStats`; channels of a certain size | long-standing | 2026-10-30 | https://core.telegram.org/api/stats |
-| Poll stats | no | `stats.getPollStats`; the client shows them after 100 votes | 2026-05-07 | 2026-10-30 | https://telegram.org/blog/ai-bot-revolution-11-new-features |
+| Detailed poll statistics | no; poll results of its own polls only, see `tg-polls` | `stats.getPollStats`; the client shows them after 100 votes | 2026-05-07 | 2026-10-30 | https://telegram.org/blog/ai-bot-revolution-11-new-features |
 | Votes in polls the bot didn't send | no; `poll_answer` only for its own polls | `messages.getPollVotes` | long-standing | 2026-10-30 | https://core.telegram.org/bots/api#update |
 | Channel stories | no; `postStory` is for managed business accounts only | `stories.sendStory`, right `post_stories`, enough boosts | long-standing | 2026-10-30 | https://core.telegram.org/bots/api#poststory |
 | Live Stories | no | client, RTMP key, boosts on a channel | 2025-11-19 | 2026-10-30 | https://telegram.org/blog/live-stories-gift-auctions |
@@ -40,10 +40,11 @@ A map with no code. Absence from Bot API was established from the [method list](
 | AI text editor | no | `messages.composeMessageWithAI`, client | 2026-03-31 | 2026-10-30 | https://core.telegram.org/api/ai |
 | AI summaries of long channel posts | no control; the reader taps it | client | 2026-01-03 | 2026-10-30 | https://telegram.org/blog/new-design-ai-summaries |
 | Star withdrawal | no; balance and history only | `payments.getStarsRevenueWithdrawalUrl`, owner, 2FA | 2024 | 2026-10-30 | https://core.telegram.org/api/stars |
-| Bot's own settings: inline mode, privacy mode, joining groups, topics in private chats, callback mode | yes, `setMySettings`; read back with `getMe` (`BotFullInfo`) | @BotFather | Bot API 10.5, 2026-11-22 | 2026-12-02 | https://core.telegram.org/bots/api#setmysettings |
+| Bot's own settings: inline mode, privacy mode, joining groups, topics in private chats, callback mode | yes, `setMySettings`; `getMe` (`BotFullInfo`) reads back all but the callback mode | @BotFather | Bot API 10.5, 2026-11-22 | 2026-12-02 | https://core.telegram.org/bots/api#setmysettings |
 | Inviting people into a private chat with the bot | no; the bot learns of each invitee from `write_access_allowed.inviter` and may then write first | owner opens `https://t.me/botinvite/<bot_username>`, up to 10 people at once | Bot API 10.5, 2026-11-22 | 2026-12-02 | https://core.telegram.org/bots/api#writeaccessallowed |
-| Secondary bot usernames ending in agent, ai, app, game or gay | read only, `BotFullInfo.active_usernames` | owner with Premium, up to 2 bots | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api-changelog#november-9-2026 |
-| Widgets in groups, channels, inline mode | no in production; private chats only, protected from forwarding | test server only, see `tg-widgets` | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api#sendwidget |
+| Secondary bot usernames ending in agent, ai, app, game or gay | read only, `BotFullInfo.active_usernames` (10.5) | owner with Premium, up to 2 bots | owner assignment Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api-changelog#november-9-2026 |
+| Widgets in groups, forum topics, inline mode | no in production; private chats only, protected from forwarding | test server only, see `tg-widgets` |
+| Widgets in channels | no, not on the test server either | forwards only, see `tg-widgets` | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/widgets | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api#sendwidget |
 | TON wallet card of a user or chat | read only, `ChatFullInfo.ton_wallet_card` | client | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api#tonwalletcard |
 
 ## Limits a bot does not share with an account
@@ -63,13 +64,13 @@ Each line follows from the tables above.
 
 - "The bot will schedule it inside Telegram." Your server holds the timer, so the post sends only while the server runs.
 - "The bot will report views and shares."
-- "The bot will show poll statistics" or see votes in a poll a person posted.
+- "The bot will show detailed poll statistics" or see votes in a poll a person posted.
 - "The bot will post to the channel's stories."
 - "The bot will set up the channel": reactions, comments, direct messages, folders, boosts, welcome text, protected content, auto-translation.
 - "The bot will create a community or a giveaway."
 - "The bot will withdraw the Stars."
 - "The bot will stream an answer into a channel."
-- "The bot will post a widget in the group or channel."
+- "The bot will post a widget in the group or channel" in production.
 - "The bot will invite people to its chat." The owner does it by link.
 
 ## When a map row is stale

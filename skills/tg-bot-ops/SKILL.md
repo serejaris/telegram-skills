@@ -41,7 +41,7 @@ Send the full list on startup and compare it with `getWebhookInfo.allowed_update
 
 ## Bot settings from code
 
-Bot API 10.5 lets the bot change its own settings with [`setMySettings`](https://core.telegram.org/bots/api#setmysettings); before it, only @BotFather did. Parameters left out stay as they are. `getMe` now returns [`BotFullInfo`](https://core.telegram.org/bots/api#botfullinfo), which reads the same settings back.
+Bot API 10.5 lets the bot change its own settings with [`setMySettings`](https://core.telegram.org/bots/api#setmysettings); before it, only @BotFather did. Parameters left out stay as they are. `getMe` now returns [`BotFullInfo`](https://core.telegram.org/bots/api#botfullinfo), which reads most of them back; the table says which.
 
 | Setting | `setMySettings` parameter | Read in `BotFullInfo` |
 |---|---|---|
@@ -66,7 +66,7 @@ Other 10.5 changes to the bot itself:
 - `BotFullInfo` adds `active_usernames`, `inline_query_placeholder`, `needs_inline_query_location`, `has_topic_sidebar`. The fields that only `getMe` used to fill (`can_join_groups`, `supports_inline_queries`, `has_main_web_app`, `has_topics_enabled` and the rest) are gone from `User`: read them from `getMe`, never from a `User` in an update. A typed library still on 10.4 may parse `getMe` into the old `User` model; update it.
 - The owner can invite up to 10 people at once into a private chat with the bot through `https://t.me/botinvite/<bot_username>`. The bot may write to them first. It learns about each one from a `write_access_allowed` service message whose [`WriteAccessAllowed`](https://core.telegram.org/bots/api#writeaccessallowed) has `inviter`, the owner.
 
-Settings are global to the bot: change them in one place at startup or by an admin command, log the call, and confirm with `getMe`.
+Settings are global to the bot: change them in one place at startup or by an admin command, log the call and its `True` result, and confirm the readable ones with `getMe`. `callback_query_mode`, `inline_feedback_share_denominator` and `can_communicate_with_bots` can't be read back: keep the value you set in your own config.
 
 ## Privacy mode
 

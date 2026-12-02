@@ -142,7 +142,7 @@ Swipe through the slides above to explore the product.
 
 ## 6. Map block (HTML)
 
-Static map, no markers. Zoom must be 13–20.
+Static map, no markers. `zoom` is optional, 0–24.
 
 ```python
 html = """
@@ -213,8 +213,8 @@ DRAFT_ID = 42  # non-zero; same ID = animated update
 send_draft(DRAFT_ID, '<tg-thinking>Analyzing your request…</tg-thinking>')
 
 # --- Step 2: Stream partial output ---
-partial = "<h3>Analysis</h3><p>The dataset shows a clear upward trend in Q2…"
-send_draft(DRAFT_ID, f'<tg-thinking>Writing…</tg-thinking>{partial}')
+partial = "<h3>Analysis</h3><p>The dataset shows a clear upward trend in Q2…</p>"
+send_draft(DRAFT_ID, partial)
 
 # --- Step 3: Finalize — REQUIRED, draft expires in 30s ---
 final_html = """
@@ -491,15 +491,21 @@ response = httpx.post(
     files=files,
     timeout=30.0,
 )
+if response.status_code >= 500:
+    raise RuntimeError("delivery outcome unknown — resolve before resending")
 body = response.json()
 
-if response.status_code == 429 or response.status_code >= 500:
-    raise RuntimeError("delivery outcome unknown — resolve before resending")
+if response.status_code == 429:
+    retry_after = body["parameters"]["retry_after"]
+    raise RuntimeError(f"rate limited, resend after {retry_after} s")
 if not body.get("ok"):
     raise RuntimeError(body.get("description"))
 
 message_id = body["result"]["message_id"]
 ```
+
+A 429 was not applied: wait `retry_after` and resend (`tg-bot-ops`). A 5xx, a timeout or a
+non-JSON body is an unknown delivery outcome: check the chat before sending again.
 
 `editMessageText` takes the same multipart shape — pass `message_id` alongside `chat_id`
 and a fresh `rich_message`.

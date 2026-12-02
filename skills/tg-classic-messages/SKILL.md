@@ -63,7 +63,7 @@ Nesting: entities overlap only by full containment. `bold`, `italic`, `underline
 
 ## Live dates
 
-Any date or countdown the bot writes goes into a `date_time` entity. Telegram renders it in the reader's timezone and language, and a relative one stays true as time passes, so the bot never guesses a timezone or edits "in 3 days" into "in 2 days".
+Any moment the bot names (an event start, a deadline) and any countdown go into a `date_time` entity; a date with no time of day, such as a payment date in a ledger, stays plain text. Telegram renders it in the reader's timezone and language, and a relative one stays true as time passes, so the bot never guesses a timezone or edits "in 3 days" into "in 2 days".
 
 Recipe for "when is the next event and how long until it":
 

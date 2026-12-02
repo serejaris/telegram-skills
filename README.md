@@ -1,6 +1,6 @@
 # Telegram Skills for AI Agents
 
-**Telegram skills** are [Agent Skills](https://agentskills.io) (folders with a `SKILL.md` file) that teach an AI agent how to work with Telegram. This library gives Claude Code, Codex CLI, Cursor and any other compatible agent a Telegram skill for each job: sending Rich Messages (tables, galleries, maps, collapsible sections), streaming AI replies, building interactive HTML widgets, running polls, publishing sticker packs, writing channel digests, launching and securing Mini Apps, and selling for Stars from any bot. Every skill calls the Bot API over raw HTTP, so no bot framework is required.
+**Telegram skills** are [Agent Skills](https://agentskills.io) (folders with a `SKILL.md` file) that teach an AI coding agent such as Claude Code, Codex CLI or Cursor to build and run Telegram bots on the Telegram Bot API. There is one skill per job: Rich Messages (tables, collages, maps, details blocks), streaming AI replies, interactive HTML widgets, polls and quizzes, sticker packs, channel digests, Mini App launch, auth and UI, Telegram Stars payments, bot operations, and a map of what a bot can't do. Each skill carries limits and payloads checked against the official docs on a stated date, plus dependency-free helpers with tests. Bot API examples use raw HTTP, so no bot framework is required; the poll and sticker skills also cover a user account over MTProto.
 
 Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.tech/blog/telegram-skills-claude-code/).
 
@@ -20,9 +20,9 @@ Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.t
 | [`tg-miniapp-launch-auth`](skills/tg-miniapp-launch-auth/SKILL.md) | Open a Mini App and trust its user: launch paths, `startapp`, `initData` by HMAC and Ed25519, version gating, origin protection, test environment |
 | [`tg-miniapp-ui`](skills/tg-miniapp-ui/SKILL.md) | Build a Mini App interface: theme, safe areas, fullscreen, bottom buttons, haptics, performance, client bugs by platform |
 | [`tg-stars-payments`](skills/tg-stars-payments/SKILL.md) | Sell digital goods for Stars from a bot or Mini App: invoices, pre-checkout, crediting by `telegram_payment_charge_id` with an atomic delivery claim, refunds, subscriptions, paid media, dated payout figures |
-| [`tg-classic-messages`](skills/tg-classic-messages/SKILL.md) | Ordinary bot messages: limits, HTML and MarkdownV2 escaping, quotes, `date_time`, link previews, captions, albums, upload sizes, editing and deleting; when to choose rich instead |
+| [`tg-classic-messages`](skills/tg-classic-messages/SKILL.md) | Ordinary bot messages: limits, HTML and MarkdownV2 escaping, quotes, live dates in the reader's timezone, one `primary` button, link previews, captions, albums, upload sizes, editing and deleting; when to choose rich instead |
 | [`tg-capability-map`](skills/tg-capability-map/SKILL.md) | What a bot can do, what lives only in the client or MTProto, and what not to promise; every row dated with an address |
-| [`tg-bot-ops`](skills/tg-bot-ops/SKILL.md) | Running a bot: webhook or polling, `allowed_updates`, secret token, 429 and `retry_after`, file retries, lost and poison updates, `t.me` outages, local server |
+| [`tg-bot-ops`](skills/tg-bot-ops/SKILL.md) | Running a bot: webhook or polling, `allowed_updates`, secret token, bot settings from code (`setMySettings`, `getMe`, callback mode, `botinvite` links), 429 and `retry_after`, file retries, lost and poison updates, `t.me` outages, local server |
 
 ## Install
 
@@ -54,15 +54,17 @@ npx skills add serejaris/telegram-skills
 
 ```bash
 # Claude Code
-cp -r skills/* ~/.claude/skills/
+cp -r skills/* ~/.claude/skills/ && cp -r reference ~/.claude/
 
 # Codex CLI / other agents
-cp -r skills/* ~/.agents/skills/
+cp -r skills/* ~/.agents/skills/ && cp -r reference ~/.agents/
 
 # or per-project
-cp -r skills/* your-project/.claude/skills/
-cp -r skills/* your-project/.agents/skills/
+cp -r skills/* your-project/.claude/skills/ && cp -r reference your-project/.claude/
+cp -r skills/* your-project/.agents/skills/ && cp -r reference your-project/.agents/
 ```
+
+The rich-message skills link to `../../reference/rich-messages-spec.md`, so copy `reference/` next to the `skills/` folder.
 
 Then ask your agent — e.g. *"send this report to my Telegram channel as a rich message"*.
 
@@ -72,11 +74,13 @@ Bot API 10.1 (June 11, 2026) introduced [Rich Messages](https://core.telegram.or
 
 Bot API 10.3 (August 24, 2026) adds native rich-message button rows and compact tables. Styled inline keyboard buttons use `primary`, `success`, and `danger`. The dependency-free [Python UI helper](skills/tg-rich-messages/scripts/rich_ui.py) builds validated literal block payloads and native inline buttons; it performs no network calls. See [consumer integration](skills/tg-rich-messages/consumer-integration.md).
 
+Bot API 10.4 (November 9, 2026) made HTML message widgets official, see [`tg-widgets`](skills/tg-widgets/SKILL.md). Bot API 10.5 (November 22, 2026) lets a bot change its own settings with `setMySettings`, returns `BotFullInfo` from `getMe`, adds `botinvite` links, and replaces `text` with `blocks` in expandable quotations, a breaking change for rich messages.
+
 Polls (Bot API 9.1–10.1): up to 12 options, a 1024-char description with media, so a post and its poll fit in one message. See [`tg-polls`](skills/tg-polls/SKILL.md).
 
 ## Reference
 
-- [`reference/rich-messages-spec.md`](reference/rich-messages-spec.md) — core extracted spec, limits and Bot API 10.3 UI additions
+- [`reference/rich-messages-spec.md`](reference/rich-messages-spec.md) — Rich Message API reference: limits, block types, changes up to Bot API 10.5
 - Official: [Bot API docs](https://core.telegram.org/bots/api) · [changelog](https://core.telegram.org/bots/api-changelog) · demo bot [@RichTextDemoBot](https://t.me/RichTextDemoBot)
 
 ## License

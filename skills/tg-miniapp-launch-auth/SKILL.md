@@ -1,12 +1,12 @@
 ---
 name: tg-miniapp-launch-auth
-description: "Use when choosing how a Telegram Mini App opens (keyboard, inline or menu button, main app, direct link, startapp, join request) or when a server must trust a Mini App user: validating initData by HMAC or Ed25519, signature in the check string, auth_date, isVersionAtLeast gating, origin protection, test environment and debugging."
+description: "Use when choosing how a Telegram Mini App opens (keyboard, inline or menu button, main app, direct link, startapp, join request) or when a server must trust a Mini App user: validating initData by HMAC or Ed25519, signature in the check string, auth_date, isVersionAtLeast gating, origin protection, test launch links in the test environment."
 license: MIT
 ---
 
 # tg-miniapp-launch-auth
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026), Mini Apps page with Recent changes up to 10.1, `telegram-web-app.js?64`. The Mini Apps page doesn't describe origin protection (see below); the changelog does.
+Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026), Mini Apps page with Recent changes up to 10.1, `telegram-web-app.js?64`. The Bot API 10.4 and 10.5 changelogs change nothing here (checked 2026-12-02). The Mini Apps page doesn't describe origin protection (see below); the changelog does.
 
 ## Not verified live
 
@@ -21,11 +21,11 @@ No bot, client or device was used to write this skill. These checks wait for a l
 
 | Path | Set up | `initData` | How the app answers |
 |---|---|---|---|
-| Inline button | `InlineKeyboardButton.web_app`, private chats only | `user`, `query_id` | `answerWebAppQuery` sends a message on the user's behalf and closes the app |
-| Menu button | BotFather `/setmenubutton`, or `setChatMenuButton` with `MenuButtonWebApp` for one chat | same as inline button | same as inline button |
+| Inline keyboard button | `InlineKeyboardButton.web_app`, private chats only | `user`, `query_id` | `answerWebAppQuery` sends a message on the user's behalf and closes the app |
+| Menu button | BotFather `/setmenubutton`, or `setChatMenuButton` with `MenuButtonWebApp` for one chat | same as inline keyboard button | same as inline button |
 | Main Mini App | BotFather, then `t.me/<bot>?startapp[=value][&mode=compact]` | `user`, `chat_type`, `chat_instance`, `start_param` | own server |
 | Direct link | Named app in BotFather, then `t.me/<bot>/<app>?startapp=value&mode=compact` | same as main app; no access to the chat | own server; to send a message, send the user back to inline mode |
-| Rich message button | `RichMessageButton.web_app` (10.3), private chats only | same as inline button | same as inline button |
+| Rich message button | `RichMessageButton.web_app` (10.3), private chats only | same as inline keyboard button | same as inline button |
 | Join request (10.1) | Guard bot: `sendChatJoinRequestWebApp` on `chat_join_request` | `user`, `chat`, `chat_join_request_query_id` | `answerChatJoinRequestQuery` with `approve`, `decline` or `queue` |
 | Keyboard button | `KeyboardButton.web_app`, private chats only | **empty** | `sendData`, up to 4096 bytes: the bot gets a `web_app_data` service message and the app closes |
 | Inline mode | `InlineQueryResultsButton.web_app` in `answerInlineQuery` | **empty** per `WebAppInitData` | `switchInlineQuery` sends the user back to pick a result |
@@ -51,7 +51,7 @@ The main app and direct links open at full height by default; `mode=compact` ope
 
 1. The client sends the raw `initData` string unchanged, for example `Authorization: tma <initData>` (a tma.js convention).
 2. The server rejects an empty value. Keyboard and inline mode launches have no identity; don't fall back to `initDataUnsafe`.
-3. The server validates `hash`, then `auth_date`.
+3. The server validates `hash` by HMAC with the bot token, then `auth_date`. A server without the token verifies `signature` instead, see below.
 4. The server parses `user` from the validated fields and stores `id` in a 64-bit type: it has up to 52 significant bits.
 
 ### Bot token scheme
@@ -90,13 +90,18 @@ Share `initData` and `bot_id`; the third party verifies `signature`, an Ed25519 
 - The docs require the third party to validate `auth_date` as well.
 
 ```python
+import time
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from init_data import third_party_payload, parse_init_data
 
 message, signature = third_party_payload(raw_init_data, bot_id)
 Ed25519PublicKey.from_public_bytes(bytes.fromhex(PRODUCTION_KEY)).verify(signature, message)
-auth_date = int(parse_init_data(raw_init_data)['auth_date'])  # check it yourself
+auth_date = int(parse_init_data(raw_init_data)['auth_date'])
+if time.time() - auth_date > MAX_AGE_SECONDS:
+    raise PermissionError('initData is too old')
 ```
+
+`MAX_AGE_SECONDS` is your freshness policy.
 
 ## Gate features by version
 

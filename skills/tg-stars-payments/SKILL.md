@@ -6,7 +6,7 @@ license: MIT
 
 # tg-stars-payments
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026), the [Stars payments guide](https://core.telegram.org/bots/payments-stars) and the [developer terms](https://telegram.org/tos/bot-developers) § 6.2. Nothing here was run against a live bot, see [Not verified live](#not-verified-live).
+Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026; the 10.4 and 10.5 changelogs change nothing here, checked 2026-12-02), the [Stars payments guide](https://core.telegram.org/bots/payments-stars) and the [developer terms](https://telegram.org/tos/bot-developers) § 6.2. Nothing here was run against a live bot, see [Not verified live](#not-verified-live).
 
 Digital goods and services sold inside Telegram apps go through Stars only: currency `XTR`, empty `provider_token`. Physical goods use a provider, see [Payments](https://core.telegram.org/bots/payments). Payout rates, the hold, expiry and the 15% topics fee live in [references/stars-economics.md](references/stars-economics.md); read it before quoting money or enabling topics in private chats.
 
@@ -15,7 +15,7 @@ Digital goods and services sold inside Telegram apps go through Stars only: curr
 1. **Subscribe.** The active `allowed_updates` includes `message` and `pre_checkout_query`, plus `subscription` and `purchased_paid_media` when you sell those. An omitted list keeps the previous setting, see `tg-bot-ops`. A bot without `pre_checkout_query` lets every checkout time out.
 2. **Create the invoice** (table below). Put an order id in `payload` (1-128 bytes). The title is 1-32 characters, the description 1-255, `prices` has exactly one item, amounts are whole Stars.
 3. **Answer pre-checkout** within 10 seconds with `answerPreCheckoutQuery`, or the transaction is canceled. Answer it in the handler itself, outside any update queue: a queue that lags 10 seconds cancels the purchase. Check stock and order state, not delivery. On `ok: false` pass `error_message`; Telegram shows it to the user.
-4. **Credit on `successful_payment` only.** It arrives as a service message. Answering pre-checkout proves nothing; a Mini App `paid` status is a hint for the UI.
+4. **Credit on `successful_payment`.** It arrives as a service message. A lost one is rebuilt from `getStarTransactions`, see [Recovery](#recovery-from-getstartransactions). Answering pre-checkout proves nothing; a Mini App `paid` status is a hint for the UI.
 5. **Store first, deliver second.** See [Recording and delivery](#recording-and-delivery).
 6. **Support.** The bot answers `/paysupport`, and refunds through [Refunds](#refunds-and-disputes).
 
@@ -46,7 +46,7 @@ For Stars the `need_*`, `send_*_to_provider` and `is_flexible` fields are ignore
 
 One payment gets one ledger row and one live claim. Delivery itself runs at least once: a crash after your `deliver` and before the mark repeats it after the lease. The buyer gets one product only when `deliver` is idempotent by `payment.key`, or when the credit shares a transaction with the mark.
 
-The key is `telegram_payment_charge_id`. It is the identifier the docs tell you to store, and `StarTransaction.id` equals it for incoming user payments, so `getStarTransactions` can reconcile against your ledger.
+The key is `telegram_payment_charge_id`, plus `subscription_expiration_date` for subscriptions (see Renewals below). The charge id is the identifier the docs tell you to store, and `StarTransaction.id` equals it for incoming user payments, so `getStarTransactions` can reconcile against your ledger.
 
 `update_id` is no key for money. A Bot API maintainer: it "can't be used as an idempotency key for payments", it only orders updates and discards duplicates ([tdlib #837](https://github.com/tdlib/telegram-bot-api/issues/837), 2026-03-27). After a week without updates the next `update_id` is [chosen randomly](https://core.telegram.org/bots/api#update). A practitioner reports repeated `successful_payment` deliveries ([dev.to](https://dev.to/haskelldev/how-to-accept-payments-in-a-telegram-mini-app-using-stars-step-by-step-guide-46je), self-report, not reproduced here).
 
@@ -97,7 +97,7 @@ Keep the unique key and the conditional claim in your own schema if you adopt th
 
 ### Recovery from getStarTransactions
 
-Use it after a lost update, after `drop_pending_updates`, and for dead-lettered payments. Page with `offset` and `limit` 1-100 and pass each [StarTransaction](https://core.telegram.org/bots/api#startransaction) to `ledger.reconcile_transaction(conn, transaction, since=failure_time)`.
+Use it after a lost update, after `drop_pending_updates`, and for dead-lettered payments. Page with `offset` and `limit` 1-100 and pass each [StarTransaction](https://core.telegram.org/bots/api#startransaction) to `ledger.reconcile_transaction(conn, transaction, since=failure_time)`. Keep the ids of outgoing (refund) transactions already passed and skip them on the next run: the helper doesn't remember them, and when renewals share a charge id a repeated refund withdraws one more period.
 
 `since` is required: set it to the Unix time of the failure, or to the moment the ledger went live if that is later. Transactions older than `since` return `False`. On a bot that sold before the ledger existed, a full history would queue every past buyer for delivery again.
 
@@ -121,7 +121,7 @@ A refund for a charge the ledger hasn't seen yet is stored and applied when the 
 ## Subscriptions
 
 - `createInvoiceLink` with `subscription_period: 2592000`, the only allowed value (30 days), at most 10000 Stars. One user may hold several at once.
-- Each paid period arrives as `successful_payment` with `is_recurring`, `subscription_expiration_date` and, on the first one, `is_first_recurring`. Grant access until `subscription_expiration_date`, and match periods by `invoice_payload`.
+- Each paid period arrives as `successful_payment` with `is_recurring`, `subscription_expiration_date` and, on the first one, `is_first_recurring`. Grant access until `subscription_expiration_date`; find the subscription by `invoice_payload` and the paid period by the ledger key.
 - `subscription` update (`BotSubscriptionUpdated`, Bot API 10.2): `state` is `canceled`, `active` (re-enabled) or `failed`. It carries `user` and `invoice_payload`, no charge id, so keep a unique payload per subscription.
 - `canceled` keeps access until the end of the paid period. `editUserStarSubscription(user_id, telegram_payment_charge_id, is_canceled)` lets the bot stop or restore renewal.
 

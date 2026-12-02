@@ -1,14 +1,14 @@
 ---
 name: tg-reply-rewrite
-description: "Use when a bot or agent reply, alert, log summary, or status report is about to go to Telegram and the reader is not an engineer — rewrite the text so a person on a phone understands what happened, how urgent it is, and what to do next, without changing any fact. Use tg-rich-messages for delivery."
+description: "Use when rewriting an existing bot or agent reply, alert, log summary, or status report before it goes to Telegram and the reader is not an engineer — so a person on a phone understands what happened, how urgent it is, and what to do next, without changing any fact."
 license: MIT
 ---
 
 # tg-reply-rewrite
 
-Input: the raw reply. Output: the same facts as a short Telegram message for a non-engineer on a phone. This skill edits text only and sends nothing; delivery belongs to [`tg-rich-messages`](../tg-rich-messages/).
+Input: the raw reply. Output: the same facts as a short Telegram message for a non-engineer on a phone. This skill edits text only and sends nothing; delivery belongs to [`tg-classic-messages`](../tg-classic-messages/) for a short HTML reply and [`tg-rich-messages`](../tg-rich-messages/) for tables or details blocks.
 
-Do not rewrite when the reader asked for an exact string, JSON, code, or another machine format. Pass those through unchanged. Write in the reader's language.
+Do not rewrite when the reader asked for an exact string, JSON, code, or another machine format: apply rule 9 on secrets first, then pass the rest through unchanged. Write in the reader's language.
 
 ## Rules
 
@@ -37,7 +37,8 @@ Over the target: collapse details first. Split only as a last resort, at a block
 ## Output format
 
 - **Short reply, no tables:** `sendMessage` with `parse_mode: HTML`. Allowed here: `<b>`, `<i>`, `<code>`, `<pre>`, `<a href>`, `<blockquote>`, `<blockquote expandable>`. Escape `&`, `<`, `>` in all dynamic text.
-- **Tables or collapsed sections with headings:** `sendRichMessage`. Use `<details>` for long lists. Move the body into `html`, `markdown`, or `blocks` as described in tg-rich-messages.
+- **Tables or collapsed sections with headings:** `sendRichMessage`. Use `<details>` for long lists.
+- A collapsed block is `<blockquote expandable>` in a short reply and `<details>` in a rich one. Move the body into `html`, `markdown`, or `blocks` as described in tg-rich-messages.
 - Bold the first line and the finding titles only.
 
 ## Example (invented data)
