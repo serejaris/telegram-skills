@@ -68,19 +68,20 @@ Any moment the bot names (an event start, a deadline) and any countdown go into 
 Recipe for "when is the next event and how long until it":
 
 ```html
-Next stream: <tg-time unix="1796929200" format="wDT">Thursday, December 10, 2026, 19:00 UTC</tg-time>
+Next stream: <tg-time unix="1796929200" format="wDt">Thursday, December 10, 2026, 19:00 UTC</tg-time>
 Starts <tg-time unix="1796929200" format="r">December 10, 2026, 19:00 UTC</tg-time>
 ```
 
 1. `unix` is the event time in Unix seconds, UTC.
-2. "When" takes `format="wDT"`: weekday, long date, short time. "How long until" or "how long ago" takes `format="r"`, which allows no other letters. The full grammar is `r|w?[dD]?[tT]?`: `w` weekday, `d` or `D` short or long date, `t` or `T` short or long time.
-3. The text inside the tag is the fallback, shown as written when `format` is empty and wherever the entity isn't rendered. Write it as an absolute date with the timezone, for the `r` tag too: a relative fallback goes stale.
-4. Let the tag carry the date: words around it stay timezone-free ("Next stream:", "Starts").
+2. "When" takes `format="wDt"`: weekday, long date, time without seconds. "How long until" or "how long ago" takes `format="r"`, which allows no other letters. The full grammar is `r|w?[dD]?[tT]?`: `w` weekday, `d` or `D` short or long date ("17.03.22" or "March 17, 2022").
+3. `t` shows the time without seconds ("22:45"), `T` with seconds ("22:45:00"); the docs' own `wDT` example therefore shows seconds, which an event announcement doesn't need.
+4. The text inside the tag is the fallback, shown as written when `format` is empty and wherever the entity isn't rendered. Write it as an absolute date with the timezone, for the `r` tag too: a relative fallback goes stale.
+5. Let the tag carry the date: words around it stay timezone-free ("Next stream:", "Starts").
 
 The same entity in other forms:
 
-- MarkdownV2: `![December 10, 2026, 19:00 UTC](tg://time?unix=1796929200&format=wDT)`.
-- `entities`: `{"type":"date_time","offset":13,"length":38,"unix_time":1796929200,"date_time_format":"wDT"}`, with `offset` and `length` in UTF-16 code units over the fallback text.
+- MarkdownV2: `![December 10, 2026, 19:00 UTC](tg://time?unix=1796929200&format=wDt)`.
+- `entities`: `{"type":"date_time","offset":13,"length":38,"unix_time":1796929200,"date_time_format":"wDt"}`, with `offset` and `length` in UTF-16 code units over the fallback text.
 - Rich message: `RichTextDateTime` with `text`, `unix_time`, `date_time_format`; rich button text accepts it too (`tg-rich-messages`).
 
 ## Buttons
