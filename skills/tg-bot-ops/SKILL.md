@@ -1,12 +1,12 @@
 ---
 name: tg-bot-ops
-description: "Use when running a Telegram bot in production: webhook or long polling, allowed_updates, webhook secret token, privacy mode, 429 and retry_after, file retries, broadcast limits and paid broadcasts, lost updates on shutdown, a poison update after new Bot API types, t.me outage and fallback domains, local Bot API server."
+description: "Use when running a Telegram bot in production: webhook or long polling, allowed_updates, webhook secret token, bot settings from code (setMySettings, getMe, privacy mode, callback_query_mode), botinvite links, 429 and retry_after, file retries, broadcast limits and paid broadcasts, lost updates on shutdown, a poison update after new Bot API types, t.me outage and fallback domains, local Bot API server."
 license: MIT
 ---
 
 # tg-bot-ops
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026). Reports from trackers are labeled with their date. No scenario here was run against a live bot; [scripts/retry_policy.py](scripts/retry_policy.py) has unit tests on simulated responses.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (November 22, 2026). Reports from trackers are labeled with their date. No scenario here was run against a live bot; [scripts/retry_policy.py](scripts/retry_policy.py) has unit tests on simulated responses.
 
 ## Webhook or polling
 
@@ -37,11 +37,40 @@ Webhook setup:
 - Empty list: all types except `chat_member`, `message_reaction` and `message_reaction_count`, which need explicit opt-in and admin rights.
 - A change doesn't affect updates created before the call.
 
-Send the full list on startup and compare it with `getWebhookInfo.allowed_updates`. Types added in 2026: `guest_message`, `managed_bot`, `subscription`, `stopped_message_generation`.
+Send the full list on startup and compare it with `getWebhookInfo.allowed_updates`. Types added in 2026: `guest_message`, `managed_bot`, `subscription`, `stopped_message_generation`, and in Bot API 10.4 `widget_query`, `shared_widget_query` (`tg-widgets`).
+
+## Bot settings from code
+
+Bot API 10.5 lets the bot change its own settings with [`setMySettings`](https://core.telegram.org/bots/api#setmysettings); before it, only @BotFather did. Parameters left out stay as they are. `getMe` now returns [`BotFullInfo`](https://core.telegram.org/bots/api#botfullinfo), which reads the same settings back.
+
+| Setting | `setMySettings` parameter | Read in `BotFullInfo` |
+|---|---|---|
+| Inline mode | `supports_inline_queries`, `inline_query_placeholder` (empty string for the default), `needs_inline_query_location` | the same names |
+| Share of chosen inline results | `inline_feedback_share_denominator`: 1, 10, 100 or 1000; 0 stops them | not returned |
+| Added to groups | `can_join_groups` | `can_join_groups` |
+| Privacy mode | `can_read_all_group_messages: true` turns it off | `can_read_all_group_messages` |
+| Topics in private chats | `has_topics_enabled`, `allows_users_to_create_topics`, `has_topic_sidebar` (topic list in a sidebar) | the same names |
+| Business, managed bots, guest and join request queries, talking to other bots | `can_connect_to_business`, `can_manage_bots`, `supports_guest_queries`, `supports_join_request_queries`, `can_communicate_with_bots` | all but `can_communicate_with_bots` |
+| Callback queries | `callback_query_mode` | not returned |
+
+`callback_query_mode` decides how a callback from a button in the bot's own message arrives:
+
+- `default`: always in `message`; an inaccessible message comes as `InaccessibleMessage`.
+- `auto`: `inline_message_id` replaces `message` when the message is inaccessible to the bot; a message deleted a moment ago can still arrive as an inaccessible `message`.
+- `inline`: always `inline_message_id`.
+
+With `auto` or `inline`, every callback handler reads both fields and edits by `inline_message_id` when `message` is absent.
+
+Other 10.5 changes to the bot itself:
+
+- `BotFullInfo` adds `active_usernames`, `inline_query_placeholder`, `needs_inline_query_location`, `has_topic_sidebar`. The fields that only `getMe` used to fill (`can_join_groups`, `supports_inline_queries`, `has_main_web_app`, `has_topics_enabled` and the rest) are gone from `User`: read them from `getMe`, never from a `User` in an update. A typed library still on 10.4 may parse `getMe` into the old `User` model; update it.
+- The owner can invite up to 10 people at once into a private chat with the bot through `https://t.me/botinvite/<bot_username>`. The bot may write to them first. It learns about each one from a `write_access_allowed` service message whose [`WriteAccessAllowed`](https://core.telegram.org/bots/api#writeaccessallowed) has `inviter`, the owner.
+
+Settings are global to the bot: change them in one place at startup or by an admin command, log the call, and confirm with `getMe`.
 
 ## Privacy mode
 
-On by default. In groups the bot sees commands meant for it, replies to it and messages sent via it, plus all service messages. An admin bot sees everything. After turning it off in @BotFather, re-add the bot to each group for the change to [take effect](https://core.telegram.org/bots/features#privacy-mode).
+On by default. In groups the bot sees commands meant for it, replies to it and messages sent via it, plus all service messages. An admin bot sees everything. Turn it off with `setMySettings` (`can_read_all_group_messages: true`) or in @BotFather. After the @BotFather route, re-add the bot to each group for the change to [take effect](https://core.telegram.org/bots/features#privacy-mode); whether `setMySettings` needs the same re-add isn't documented, so check in a test group before relying on it.
 
 ## 429 and retries
 
@@ -98,7 +127,7 @@ Scope the gate by chat for sends, and by bot for a broadcast. For bulk, a queue 
 
 ## Poison updates
 
-New Bot API versions add fields and types without notice to old clients. A library that fails to decode one update never moves `offset`, and the bot stops. Bot API 10.3 did exactly that: `RichTextButton` made aiogram raise `ClientDecodeError` and block polling until 3.31 ([#1890](https://github.com/aiogram/aiogram/issues/1890), 2026-08-25). Deeply nested `rich_message.blocks` stalled validation with a single update ([#1842](https://github.com/aiogram/aiogram/issues/1842), 2026-06-29).
+New Bot API versions add fields and types without notice to old clients. A library that fails to decode one update never moves `offset`, and the bot stops. Bot API 10.3 did exactly that: `RichTextButton` made aiogram raise `ClientDecodeError` and block polling until 3.31 ([#1890](https://github.com/aiogram/aiogram/issues/1890), 2026-08-25). Deeply nested `rich_message.blocks` stalled validation with a single update ([#1842](https://github.com/aiogram/aiogram/issues/1842), 2026-06-29). Bot API 10.5 has two changes of the same kind: `expandable_blockquote` carries `blocks` instead of `text`, and `getMe` returns `BotFullInfo` instead of `User`.
 
 Before each Bot API version reaches users:
 
@@ -151,3 +180,5 @@ Done when `getMe` answers on the new URL and updates arrive there.
 - https://core.telegram.org/bots/api#getupdates
 - https://core.telegram.org/bots/faq
 - https://core.telegram.org/bots/webhooks
+- https://core.telegram.org/bots/api#setmysettings
+- https://core.telegram.org/bots/api-changelog#november-22-2026

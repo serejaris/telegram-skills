@@ -9,7 +9,7 @@ license: MIT
 Stream AI-generated text into a Telegram private chat with native draft animation and a "thinking" indicator — the same UX as ChatGPT or Claude, directly inside the bot.
 
 Sending requires network access to `api.telegram.org` and `TELEGRAM_BOT_TOKEN`.
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026). Nothing here was run against a live bot.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (latest, November 22, 2026). Nothing here was run against a live bot.
 
 | Method | Content | Since | Finalize with |
 |---|---|---|---|
@@ -137,7 +137,9 @@ POST /sendMessageDraft
 ## Topics in private chats
 
 `message_thread_id` targets a topic when the bot has forum topic mode enabled in private chats.
-`getMe` reports it in `has_topics_enabled`. Check two things before you turn it on:
+Since Bot API 10.5 `getMe` returns `BotFullInfo`, and the mode is in its `has_topics_enabled`,
+`allows_users_to_create_topics` and `has_topic_sidebar`; the bot switches them itself with
+`setMySettings` (`tg-bot-ops`). Check two things before you turn it on:
 
 - **Money.** Under the [Bot Developer Terms](https://telegram.org/tos/bot-developers), §6.2.6, all
   Telegram Stars purchases in a bot with topics in private chats enabled carry a non-refundable
@@ -146,8 +148,8 @@ POST /sendMessageDraft
 - **Dead topics.** `createForumTopic` can succeed while the new topic answers
   "message thread not found" to every bot write and `TOPIC_ID_INVALID` to `deleteForumTopic`:
   [tdlib #905](https://github.com/tdlib/telegram-bot-api/issues/905) (practitioner report, filed
-  2026-09-29, open on 2026-10-30, three episodes across several hundred topics). Handle the failed first write
-  and create a replacement topic.
+  2026-09-29, closed as completed on 2026-11-10, yet reproduced again on 2026-11-16). Handle the
+  failed first write and create a replacement topic.
 
 Whether streaming needs topics, the sources disagree. Terms §6.2.6 still ties "the streaming of
 message drafts" to topics in private chats and the 15% fee; the

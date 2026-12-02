@@ -6,7 +6,7 @@ license: MIT
 
 # tg-capability-map
 
-A map with no code. Absence from Bot API was established from the [method list](https://core.telegram.org/bots/api) at Bot API 10.3 (August 24, 2026), checked on 2026-10-30. In the tables, **Since** is when the feature appeared where known, and **Checked** is the date the address was read. MTProto methods are named so you can find them; building an account client is a separate decision.
+A map with no code. Absence from Bot API was established from the [method list](https://core.telegram.org/bots/api) at Bot API 10.3 (August 24, 2026) on 2026-10-30 and re-checked against the 10.4 and 10.5 changelog entries and the method list at Bot API 10.5 (November 22, 2026) on 2026-12-02. In the tables, **Since** is when the feature appeared where known, and **Checked** is the date the address was read. MTProto methods are named so you can find them; building an account client is a separate decision.
 
 ## How to use
 
@@ -40,6 +40,11 @@ A map with no code. Absence from Bot API was established from the [method list](
 | AI text editor | no | `messages.composeMessageWithAI`, client | 2026-03-31 | 2026-10-30 | https://core.telegram.org/api/ai |
 | AI summaries of long channel posts | no control; the reader taps it | client | 2026-01-03 | 2026-10-30 | https://telegram.org/blog/new-design-ai-summaries |
 | Star withdrawal | no; balance and history only | `payments.getStarsRevenueWithdrawalUrl`, owner, 2FA | 2024 | 2026-10-30 | https://core.telegram.org/api/stars |
+| Bot's own settings: inline mode, privacy mode, joining groups, topics in private chats, callback mode | yes, `setMySettings`; read back with `getMe` (`BotFullInfo`) | @BotFather | Bot API 10.5, 2026-11-22 | 2026-12-02 | https://core.telegram.org/bots/api#setmysettings |
+| Inviting people into a private chat with the bot | no; the bot learns of each invitee from `write_access_allowed.inviter` and may then write first | owner opens `https://t.me/botinvite/<bot_username>`, up to 10 people at once | Bot API 10.5, 2026-11-22 | 2026-12-02 | https://core.telegram.org/bots/api#writeaccessallowed |
+| Secondary bot usernames ending in agent, ai, app, game or gay | read only, `BotFullInfo.active_usernames` | owner with Premium, up to 2 bots | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api-changelog#november-9-2026 |
+| Widgets in groups, channels, inline mode | no in production; private chats only, protected from forwarding | test server only, see `tg-widgets` | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api#sendwidget |
+| TON wallet card of a user or chat | read only, `ChatFullInfo.ton_wallet_card` | client | Bot API 10.4, 2026-11-09 | 2026-12-02 | https://core.telegram.org/bots/api#tonwalletcard |
 
 ## Limits a bot does not share with an account
 
@@ -64,10 +69,12 @@ Each line follows from the tables above.
 - "The bot will create a community or a giveaway."
 - "The bot will withdraw the Stars."
 - "The bot will stream an answer into a channel."
+- "The bot will post a widget in the group or channel."
+- "The bot will invite people to its chat." The owner does it by link.
 
 ## When a map row is stale
 
-Re-check on every Bot API version, starting with 10.4:
+Re-check on every Bot API version, starting with 10.6:
 
 1. Read the new entry in the [changelog](https://core.telegram.org/bots/api-changelog).
 2. For each new method or right, find the row it touches and update Bot API, Since and Checked.

@@ -6,7 +6,7 @@ license: MIT
 
 # tg-classic-messages
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (August 24, 2026). Pre-send rules below come from [Formatting options](https://core.telegram.org/bots/api#formatting-options), the method pages and [Sending files](https://core.telegram.org/bots/api#sending-files). Nothing here was run against a live bot.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (November 22, 2026). Pre-send rules below come from [Formatting options](https://core.telegram.org/bots/api#formatting-options), the method pages and [Sending files](https://core.telegram.org/bots/api#sending-files). Nothing here was run against a live bot.
 
 ## Classic or rich
 
@@ -57,9 +57,44 @@ Nesting: entities overlap only by full containment. `bold`, `italic`, `underline
 
 - **Mentions.** `tg://user?id=` works only inside an inline link or an inline keyboard button, never as plain text.
 - **Quotes.** `<blockquote>`, `<blockquote expandable>`.
-- **Time in the reader's timezone** (Bot API 9.5): `<tg-time unix="1647531900" format="wDT">22:45 tomorrow</tg-time>`, format per `r|w?[dD]?[tT]?`, and `r` stands alone. An empty format shows the text as written.
+- **Time in the reader's timezone** (Bot API 9.5): `<tg-time>`, see [Live dates](#live-dates).
 - **Custom emoji:** `<tg-emoji emoji-id="…">👍</tg-emoji>`, with a real emoji inside as fallback. Allowed for bots with extra usernames bought on Fragment, or for messages sent directly to private chats, groups and supergroups when the bot's owner has Premium. Channels are not on that second list: without Fragment usernames, plan the post without custom emoji. Not tested live for this skill.
 - **Effects:** `message_effect_id` works in private chats only.
+
+## Live dates
+
+Any date or countdown the bot writes goes into a `date_time` entity. Telegram renders it in the reader's timezone and language, and a relative one stays true as time passes, so the bot never guesses a timezone or edits "in 3 days" into "in 2 days".
+
+Recipe for "when is the next event and how long until it":
+
+```html
+Next stream: <tg-time unix="1796929200" format="wDT">Thursday, December 10, 2026, 19:00 UTC</tg-time>
+Starts <tg-time unix="1796929200" format="r">December 10, 2026, 19:00 UTC</tg-time>
+```
+
+1. `unix` is the event time in Unix seconds, UTC.
+2. "When" takes `format="wDT"`: weekday, long date, short time. "How long until" or "how long ago" takes `format="r"`, which allows no other letters. The full grammar is `r|w?[dD]?[tT]?`: `w` weekday, `d` or `D` short or long date, `t` or `T` short or long time.
+3. The text inside the tag is the fallback, shown as written when `format` is empty and wherever the entity isn't rendered. Write it as an absolute date with the timezone, for the `r` tag too: a relative fallback goes stale.
+4. Let the tag carry the date: words around it stay timezone-free ("Next stream:", "Starts").
+
+The same entity in other forms:
+
+- MarkdownV2: `![December 10, 2026, 19:00 UTC](tg://time?unix=1796929200&format=wDT)`.
+- `entities`: `{"type":"date_time","offset":13,"length":38,"unix_time":1796929200,"date_time_format":"wDT"}`, with `offset` and `length` in UTF-16 code units over the fallback text.
+- Rich message: `RichTextDateTime` with `text`, `unix_time`, `date_time_format`; rich button text accepts it too (`tg-rich-messages`).
+
+## Buttons
+
+`style` on `InlineKeyboardButton` is `primary` (blue), `success` (green) or `danger` (red); without it the app picks the look. Give `primary` to the single main action of a message, the one the text leads to, and leave the other buttons unstyled:
+
+```json
+{"inline_keyboard": [
+  [{"text": "Join the stream", "url": "https://example.com/stream", "style": "primary"}],
+  [{"text": "Remind me", "callback_data": "remind:1796929200"}, {"text": "Schedule", "callback_data": "schedule"}]
+]}
+```
+
+Keep `success` for a confirmed good outcome and `danger` for a destructive action such as "Delete". Two `primary` buttons in one message leave the reader without a main action.
 
 ## Link previews
 

@@ -8,13 +8,14 @@ license: MIT
 
 Sending requires network access to `api.telegram.org` and a Telegram bot token.
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026). Nothing here was run against a live bot.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (latest, November 22, 2026). Nothing here was run against a live bot.
 
 ## Overview
 
 Bot API 10.1 introduced **Rich Messages**. Bot API 10.2 (July 14, 2026) added direct
 outgoing block JSON and explicit media bindings. Bot API 10.3 (August 24, 2026) added buttons,
-compact tables, expandable quotations and document blocks. Rich messages are document-grade content
+compact tables, expandable quotations and document blocks. Bot API 10.5 (November 22, 2026) made
+expandable quotations hold any blocks (`blocks` instead of `text`, a breaking change). Rich messages are document-grade content
 delivered directly in chat. Think Instant View articles — headings, tables, collage,
 slideshow, map, math, collapsible blocks — but sent by a bot via `sendRichMessage`.
 
@@ -53,6 +54,8 @@ For decision/inference bots, explain what the product does and why it helps with
 Direct block text is literal RichText. Keep dynamic strings unescaped; HTML escaping belongs only to an HTML renderer. A native JSON code block is `{"type":"pre","text":json_string,"language":"json"}`. Table cells require `align` and `valign`; compact tables use `is_compact: true`.
 
 Update an acknowledged screen with `editMessageText.rich_message`, exactly one of `text` and `rich_message`. Keep returned Bot API message IDs and check callback ownership/current-screen binding. There is no `editRichMessage`. Do not silently duplicate a message after an unknown delivery outcome.
+
+Since Bot API 10.5 a callback from the bot's own message may carry `inline_message_id` instead of `message`, when the bot set `callback_query_mode` to `auto` or `inline` with `setMySettings` (`tg-bot-ops`). Bind screens by whichever of the two arrives, and edit through `inline_message_id` when `message` is absent.
 
 ## Sending: InputRichMessage
 
@@ -317,7 +320,7 @@ that failed with a definite 4xx.
 | `mathematical_expression` | `<tg-math-block>` | Block LaTeX formula | `expression: string` |
 | `list` | `<ul>` / `<ol>` | Ordered or unordered list | `items: RichBlockListItem[]` |
 | `blockquote` | `<blockquote>` | Block quotation | `blocks: RichBlock[]`, `credit?: RichText` |
-| `expandable_blockquote` | `<blockquote expandable>` | Collapsible quotation (10.3) | `text: RichText`, `credit?: RichText` |
+| `expandable_blockquote` | `<blockquote expandable>` | Collapsible quotation (10.3) | `blocks: RichBlock[]` (10.5, was `text`), `credit?: RichText` |
 | `pullquote` | `<aside>` | Centered pull quote | `text`, `credit?: RichText` |
 | `details` | `<details>` | Collapsible section | `summary: RichText`, `blocks: RichBlock[]`, `is_open?: true` |
 | `table` | `<table>` | Data table | `cells: RichBlockTableCell[][]`, `is_bordered?`, `is_striped?`, `is_compact?`, `caption?: RichText` |
@@ -504,7 +507,7 @@ in it, so bind media by `file_id`:
 
 ### Known bugs
 
-Practitioner reports, status checked on 2026-10-30. Details:
+Practitioner reports, status checked on 2026-12-02. Details:
 [reference](../../reference/rich-messages-spec.md#known-bugs).
 
 - **Custom emoji lost on edit.** `editMessageText` with `rich_message` returns `ok: true` and

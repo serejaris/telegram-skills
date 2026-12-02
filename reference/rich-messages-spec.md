@@ -1,9 +1,20 @@
-# Telegram Bot API 10.3: Rich Message Formatting Reference
+# Telegram Bot API 10.5: Rich Message Formatting Reference
 
-**API version:** 10.3
-**Release date:** August 24, 2026
-**Checked against the official pages on:** October 30, 2026. Bot API 10.3 was still the latest version on that date.
+**API version:** 10.5
+**Release date:** November 22, 2026
+**Checked against the official pages on:** December 2, 2026. Bot API 10.5 was still the latest version on that date.
 **Source:** https://core.telegram.org/bots/api
+
+---
+
+## Rich message changes in 10.4 and 10.5
+
+Primary source: [changelog](https://core.telegram.org/bots/api-changelog).
+
+- **Breaking, 10.5:** `RichBlockExpandableBlockQuotation` and `InputRichBlockExpandableBlockQuotation` replaced `text: RichText` with `blocks: RichBlock[]` (`InputRichBlock[]` on input). An expandable quotation now holds any blocks, like a plain `blockquote`. A payload with `text` is the 10.3 shape: wrap the text in a paragraph, `{"type":"expandable_blockquote","blocks":[{"type":"paragraph","text":"..."}]}`.
+- 10.4: `RichTextTonAddress` (`type: "ton_address"`, `text`, `address`) for TON blockchain addresses.
+- 10.4: `ReplyParameters.quote_rich_texts` quotes parts of a rich message; `TextQuote.rich_texts` carries a quote chosen from a rich message, and its `text` may be empty then.
+- 10.4: an ephemeral reply to a callback query needs only `callback_query_id` in `ephemeral_message_parameters`; `receiver_user_id` and the method's `chat_id` are optional. Not in channel direct messages chats; the bot still calls `answerCallbackQuery`.
 
 ---
 
@@ -15,7 +26,7 @@ Primary sources: [InlineKeyboardButton](https://core.telegram.org/bots/api#inlin
 - RichMessageButton accepts `danger`, `success`, `primary`, and `link`; `link` is allowed only with `callback_data`. Rich button text may contain plain text, custom emoji, and date-time entities. Exactly one action is required; callback data is 1–64 bytes.
 - InputRichBlockButtons: `{"type":"buttons","buttons":[RichMessageButton,...],"align":"left"}`. One row contains 1–8 buttons. Optional alignment: `left`, `center`, `right`.
 - Tables accept `is_compact: true`. Every cell requires `align` (`left|center|right`) and `valign` (`top|middle|bottom`); omitted cell text makes it invisible.
-- Expandable quotations use `type: "expandable_blockquote"`, literal `text: RichText` and optional `credit` (not nested blocks or `is_open`).
+- Expandable quotations use `type: "expandable_blockquote"` and optional `credit`, with no `is_open`. In 10.3 the content was `text: RichText`; since 10.5 it is `blocks`, see above.
 - Document blocks use `type: "document"`, `document: InputMediaDocument`, optional rich `caption`; the nested media caption is ignored. Markup media references also support `tg://document?id=...`.
 - `sendRichMessage` accepts `ephemeral_message_parameters`; draft methods accept `can_stop` and `keep_on_stop`. Ephemeral delivery and generation stopping require their own application lifecycle.
 
@@ -45,7 +56,7 @@ Official list: [Rich Message Limits](https://core.telegram.org/bots/api#rich-mes
 
 ## Known bugs
 
-Practitioner reports from public trackers, not documented behavior. Status checked on 2026-10-30; recheck the link before you design around one.
+Practitioner reports from public trackers, not documented behavior. Status checked on 2026-12-02; recheck the link before you design around one.
 
 | Symptom | Report | Filed | Status |
 |---|---|---|---|
@@ -215,7 +226,7 @@ as `InputMedia*`.
 | InputRichBlockAnchor | `{"type":"anchor","name":"..."}` |
 | InputRichBlockList | `{"type":"list","items":InputRichBlockListItem[]}` |
 | InputRichBlockBlockQuotation | `{"type":"blockquote","blocks":InputRichBlock[],"credit"?}` |
-| InputRichBlockExpandableBlockQuotation | `{"type":"expandable_blockquote","text":RichText,"credit"?}` |
+| InputRichBlockExpandableBlockQuotation | `{"type":"expandable_blockquote","blocks":InputRichBlock[],"credit"?}` (10.5) |
 | InputRichBlockPullQuotation | `{"type":"pullquote","text":RichText,"credit"?}` |
 | InputRichBlockCollage | `{"type":"collage","blocks":InputRichBlock[],"caption"?}` |
 | InputRichBlockSlideshow | `{"type":"slideshow","blocks":InputRichBlock[],"caption"?}` |
@@ -285,7 +296,7 @@ A rich formatted text. It can be:
 - an **Array of RichText**, which concatenates the texts;
 - **any of the types below** (26 types).
 
-**All subtypes:** RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextDateTime, RichTextTextMention, RichTextSubscript, RichTextSuperscript, RichTextMarked, RichTextCode, RichTextCustomEmoji, RichTextMathematicalExpression, RichTextUrl, RichTextEmailAddress, RichTextPhoneNumber, RichTextBankCardNumber, RichTextMention, RichTextHashtag, RichTextCashtag, RichTextBotCommand, RichTextButton, RichTextAnchor, RichTextAnchorLink, RichTextReference, RichTextReferenceLink
+**All subtypes:** RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextDateTime, RichTextTextMention, RichTextSubscript, RichTextSuperscript, RichTextMarked, RichTextCode, RichTextCustomEmoji, RichTextMathematicalExpression, RichTextUrl, RichTextEmailAddress, RichTextPhoneNumber, RichTextBankCardNumber, RichTextTonAddress, RichTextMention, RichTextHashtag, RichTextCashtag, RichTextBotCommand, RichTextButton, RichTextAnchor, RichTextAnchorLink, RichTextReference, RichTextReferenceLink
 
 ---
 
@@ -443,12 +454,12 @@ A block quotation, corresponding to the HTML tag `<blockquote>`.
 
 ### RichBlockExpandableBlockQuotation
 
-A block quotation that can be expanded or collapsed back, corresponding to the HTML tag `<blockquote>` with the custom attribute `expandable` (10.3).
+A block quotation that can be expanded or collapsed back, corresponding to the HTML tag `<blockquote>` with the custom attribute `expandable` (10.3; `blocks` since 10.5).
 
 | Field | Type | Description |
 |---|---|---|
 | type | String | Type of the block, always **"expandable_blockquote"** |
-| text | RichText | Content of the block |
+| blocks | Array of RichBlock | Content of the block; replaced `text` in 10.5 |
 | credit | RichText | *Optional*. Credit of the block |
 
 ---
@@ -826,6 +837,18 @@ Text with a bank card number.
 | type | String | always **"bank_card_number"** |
 | text | RichText | The text |
 | bank_card_number | String | The bank card number |
+
+---
+
+### RichTextTonAddress
+
+An address in the TON blockchain (10.4).
+
+| Field | Type | Description |
+|---|---|---|
+| type | String | always **"ton_address"** |
+| text | RichText | Text of the address |
+| address | String | The address |
 
 ---
 
