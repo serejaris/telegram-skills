@@ -426,7 +426,7 @@ def send_rich_message(
     )
     try:
         with urllib_request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            raw = resp.read()
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:500]
         if exc.code == 429 or exc.code >= 500:
@@ -434,9 +434,15 @@ def send_rich_message(
                 f"HTTP {exc.code} — delivery outcome unknown, do not retry blindly: {detail}"
             ) from exc
         raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
-    except URLError as exc:
+    except (URLError, OSError) as exc:
         raise UncertainDelivery(
             f"transport failure — delivery outcome unknown, do not retry blindly: {exc}"
+        ) from exc
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        raise UncertainDelivery(
+            f"non-JSON response — delivery outcome unknown, do not retry blindly: {raw[:200]!r}"
         ) from exc
 
 

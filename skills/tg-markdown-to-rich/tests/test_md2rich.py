@@ -204,5 +204,45 @@ class AttachmentTests(unittest.TestCase):
             md2rich.load_media_json(str(path))
 
 
+class SendOutcomeTests(unittest.TestCase):
+    def setUp(self):
+        self._token = md2rich.os.environ.get("TELEGRAM_BOT_TOKEN")
+        md2rich.os.environ["TELEGRAM_BOT_TOKEN"] = "test-token"
+        self._urlopen = md2rich.urllib_request.urlopen
+
+    def tearDown(self):
+        md2rich.urllib_request.urlopen = self._urlopen
+        if self._token is None:
+            md2rich.os.environ.pop("TELEGRAM_BOT_TOKEN", None)
+        else:
+            md2rich.os.environ["TELEGRAM_BOT_TOKEN"] = self._token
+
+    def _send(self):
+        return md2rich.send_rich_message("1", {"markdown": "hi"}, [])
+
+    def test_non_json_body_is_unknown(self):
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return b"<html>gateway</html>"
+
+        md2rich.urllib_request.urlopen = lambda req, timeout: Response()
+        with self.assertRaises(md2rich.UncertainDelivery):
+            self._send()
+
+    def test_socket_timeout_is_unknown(self):
+        def raise_timeout(req, timeout):
+            raise TimeoutError("timed out")
+
+        md2rich.urllib_request.urlopen = raise_timeout
+        with self.assertRaises(md2rich.UncertainDelivery):
+            self._send()
+
+
 if __name__ == "__main__":
     unittest.main()
