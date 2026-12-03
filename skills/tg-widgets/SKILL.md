@@ -1,6 +1,6 @@
 ---
 name: tg-widgets
-description: "Use when building or sending a Telegram message widget (HTML bubble, HTMLBubbles, `sendWidget`, `messageMediaWidget`, Bot API 10.4): an interactive HTML, CSS and JS program inside a chat bubble, such as a game, poll, calculator or live ticker. Teaches everything needed to write one: size, bubble, input, sandbox rules, state and requests, sending, and which chats accept a widget in production. Not for Mini Apps or Rich Messages."
+description: "Use when building or sending a Telegram HTML message widget with `sendWidget` (HTML bubble, HTMLBubbles, `messageMediaWidget`, Bot API 10.4): an interactive HTML, CSS and JS program inside a chat bubble, such as a game, calculator, custom vote or live ticker. Covers size, bubble, input, sandbox rules, state and requests, sending, and which chats accept a widget in production. Not for Mini Apps, Rich Messages or native polls."
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 A widget is one self-contained HTML document with inline CSS and JS. A bot sends it as a message, and it runs in the chat bubble with no window, no server and no network. The HTML never changes after sending; only the bot changes the widget's state.
 
-Everything needed to write a widget is below. The rules follow Telegram's [`widget-sandbox`](https://github.com/TelegramMessenger/widget-sandbox) documentation, v0.6.0, checked on 2026-11-06. Bot API 10.4 (2026-11-09) made widgets official: the methods and the delivery rules are on [core.telegram.org/bots/widgets](https://core.telegram.org/bots/widgets), and where that page and the repository disagree, the page wins. For a detail not covered here, see `docs/sdk-v1.md` and `docs/profile-v1.md` in that repository.
+The rules follow Telegram's [`widget-sandbox`](https://github.com/TelegramMessenger/widget-sandbox) documentation, v0.6.0, checked on 2026-11-06. Bot API 10.4 (2026-11-09) made widgets official: the methods and the delivery rules are on [core.telegram.org/bots/widgets](https://core.telegram.org/bots/widgets), and where that page and the repository disagree, the page wins. For a detail not covered here, see `docs/sdk-v1.md` and `docs/profile-v1.md` in that repository.
 
 ## Steps
 
@@ -67,7 +67,7 @@ The first move past 10 px decides the whole press: a drag that starts sideways o
 
 ## Not available
 
-Removed silently while the rest keeps running, so a removed feature is a bug you will not see.
+Most of these are removed silently while the rest keeps running, so a removed feature is a bug you will not see. Network calls throw instead, and the resource limits below stop the widget.
 
 - **Network:** `fetch`, `XMLHttpRequest`, `WebSocket` throw `NetworkDisabledError`; nothing external loads.
 - **Canvas:** WebGL, `OffscreenCanvas`, `getImageData`, `putImageData`, `createImageData`, `toDataURL`, `shadowBlur`, `globalCompositeOperation`, `ctx.filter`, `createPattern` from a canvas.

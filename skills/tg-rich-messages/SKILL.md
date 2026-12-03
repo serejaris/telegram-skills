@@ -1,6 +1,6 @@
 ---
 name: tg-rich-messages
-description: "Use when sending structured or richly formatted messages from a Telegram bot — tables, section headings, collapsible blocks, photo galleries, maps, math formulas, audio, native styled buttons, bot UI cards, or streaming AI responses. Also use for understanding rich message types and limits when plain sendMessage with parse_mode HTML/Markdown is not sufficient."
+description: "Use when composing, sending or editing a structured Telegram bot message with sendRichMessage (Rich HTML, Rich Markdown or outgoing blocks): tables, section headings, details blocks, expandable quotations, collages and slideshows, maps, math formulas, audio, media bindings, rich buttons and bot UI screens. Also use for rich message types and limits when plain sendMessage with parse_mode HTML/Markdown is not enough."
 license: MIT
 ---
 
@@ -8,13 +8,14 @@ license: MIT
 
 Sending requires network access to `api.telegram.org` and a Telegram bot token.
 
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026). Nothing here was run against a live bot.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (latest, November 22, 2026). Nothing here was run against a live bot.
 
 ## Overview
 
 Bot API 10.1 introduced **Rich Messages**. Bot API 10.2 (July 14, 2026) added direct
 outgoing block JSON and explicit media bindings. Bot API 10.3 (August 24, 2026) added buttons,
-compact tables, expandable quotations and document blocks. Rich messages are document-grade content
+compact tables, expandable quotations and document blocks. Bot API 10.5 (November 22, 2026) made
+expandable quotations hold any blocks (`blocks` instead of `text`, a breaking change). Rich messages are document-grade content
 delivered directly in chat. Think Instant View articles — headings, tables, collage,
 slideshow, map, math, collapsible blocks — but sent by a bot via `sendRichMessage`.
 
@@ -25,7 +26,7 @@ slideshow, map, math, collapsible blocks — but sent by a bot via `sendRichMess
 | Section headings (h1–h6) | `RichBlockSectionHeading` |
 | Tables with header rows / spanning cells | `RichBlockTable` |
 | Collapsible sections | `RichBlockDetails` |
-| Photo grid or slide deck | `RichBlockCollage` / `RichBlockSlideshow` |
+| Collage or slideshow of photos and videos | `RichBlockCollage` / `RichBlockSlideshow` |
 | Embedded map | `RichBlockMap` |
 | LaTeX math (inline or block) | `RichTextMathematicalExpression` / `RichBlockMathematicalExpression` |
 | Streaming AI reply with "Thinking…" block | `sendRichMessageDraft` + `RichBlockThinking` |
@@ -37,7 +38,6 @@ slideshow, map, math, collapsible blocks — but sent by a bot via `sendRichMess
 |---|---|
 | Bold, italic, code, spoiler and links only | `parse_mode: HTML` covers it |
 | Link preview under the post, or a chosen preview URL | `sendRichMessage` and `InputRichMessage` have no `link_preview_options` |
-| Custom emoji in a bot's channel post | The docs allow them in private, group and supergroup chats, or for bots with a Fragment username; see [Custom emoji](#custom-emoji) |
 | A message you will edit, with custom emoji | Rich edits can lose them; see [Known bugs](#known-bugs) |
 
 ---
@@ -53,6 +53,8 @@ For decision/inference bots, explain what the product does and why it helps with
 Direct block text is literal RichText. Keep dynamic strings unescaped; HTML escaping belongs only to an HTML renderer. A native JSON code block is `{"type":"pre","text":json_string,"language":"json"}`. Table cells require `align` and `valign`; compact tables use `is_compact: true`.
 
 Update an acknowledged screen with `editMessageText.rich_message`, exactly one of `text` and `rich_message`. Keep returned Bot API message IDs and check callback ownership/current-screen binding. There is no `editRichMessage`. Do not silently duplicate a message after an unknown delivery outcome.
+
+Since Bot API 10.5 a callback from the bot's own message may carry `inline_message_id` instead of `message`, when the bot set `callback_query_mode` to `auto` or `inline` with `setMySettings` (`tg-bot-ops`). Bind screens by whichever of the two arrives, and edit through `inline_message_id` when `message` is absent.
 
 ## Sending: InputRichMessage
 
@@ -151,7 +153,7 @@ as a consistent list only when every one of them reports its length.
 Telegram reports a bad binding as one opaque `Bad Request`. Validate locally first and the
 failure names the offending id. Four checks, all cheap:
 
-1. **Every `tg://…?id=X` in markup has a binding.** Missing → the media silently never
+1. **Every `tg://photo`, `tg://video`, `tg://document` or `tg://audio` reference with `?id=X` in markup has a binding** (`tg://user` and `tg://emoji` need none). Missing → the media silently never
    renders or the call fails.
 2. **Every binding is referenced by the markup.** An unused binding means an editing slip —
    a renamed id, a dropped paragraph. Telegram's behaviour here is unspecified; treat it as
@@ -290,19 +292,21 @@ out. Split the response three ways:
 
 | Response | Meaning | Correct reaction |
 |---|---|---|
-| `ok: true` | Delivered | Store `message_id` — it is the handle for later `editMessageText` |
-| HTTP 4xx with `ok: false` | Definite failure, nothing was posted | Fix the payload and resend |
-| HTTP 429 or 5xx, or a transport timeout | **Unknown** — the message may already be in the channel | Do not blind-retry |
+| `ok: true` | Accepted | Store a nonzero `message_id` as the handle for later `editMessageText`; 0 means the send was scheduled and the id is unknown (`tg-classic-messages`, Media) |
+| HTTP 429 with `parameters.retry_after` | Not applied | Wait `retry_after`, then resend (`tg-bot-ops`) |
+| Other HTTP 4xx with `ok: false` | Definite failure, nothing was posted | Fix the payload and resend |
+| HTTP 5xx, a non-JSON body or a transport timeout | **Unknown delivery outcome**: the message may already be in the channel | Do not blind-retry |
 
-The third row is the one that bites. Retrying a timed-out `sendRichMessage` is how a channel
-gets the same article twice, and there is no dedup on Telegram's side. Mark the send as
-*unresolved* instead, and require a human (or a lookup of the channel's last message) to
-decide before anything is sent again. If you retry automatically anywhere, retry only calls
-that failed with a definite 4xx.
+Retrying a timed-out `sendRichMessage` is how a channel gets the same article twice, and there
+is no dedup on Telegram's side. Record the delivery outcome as unknown instead, and require a
+human (or a lookup of the channel's last message) to decide before anything is sent again.
+Automatic retries belong only to the first two rows.
 
 ---
 
 ## Block types — quick reference
+
+Key fields below are those of the received `RichBlock`. Outgoing `blocks` use the `InputRichBlock*` shapes (a photo block takes `InputMediaPhoto`, not `PhotoSize[]`): see the [reference](../../reference/rich-messages-spec.md).
 
 ### Structural blocks
 
@@ -317,7 +321,7 @@ that failed with a definite 4xx.
 | `mathematical_expression` | `<tg-math-block>` | Block LaTeX formula | `expression: string` |
 | `list` | `<ul>` / `<ol>` | Ordered or unordered list | `items: RichBlockListItem[]` |
 | `blockquote` | `<blockquote>` | Block quotation | `blocks: RichBlock[]`, `credit?: RichText` |
-| `expandable_blockquote` | `<blockquote expandable>` | Collapsible quotation (10.3) | `text: RichText`, `credit?: RichText` |
+| `expandable_blockquote` | `<blockquote expandable>` | Collapsible quotation (10.3) | `blocks: RichBlock[]` (10.5, was `text`), `credit?: RichText` |
 | `pullquote` | `<aside>` | Centered pull quote | `text`, `credit?: RichText` |
 | `details` | `<details>` | Collapsible section | `summary: RichText`, `blocks: RichBlock[]`, `is_open?: true` |
 | `table` | `<table>` | Data table | `cells: RichBlockTableCell[][]`, `is_bordered?`, `is_striped?`, `is_compact?`, `caption?: RichText` |
@@ -437,8 +441,6 @@ Content here.
 
 ### Critical constraints
 
-**Choose exactly one content representation.** Use `html`, `markdown`, or `blocks`.
-
 **Markup media has two source paths.**
 - Media must be specified as separate blocks, not inline in text.
 - Direct HTTP/HTTPS media URLs work without `media`.
@@ -473,9 +475,6 @@ The 500-block limit counts every `RichBlockListItem`, every table row, every blo
 `blocks` can mix `photo` and `video` blocks. Both may also be placed inside a `details`
 block as collapsible media.
 
-**No link preview control.**
-`sendRichMessage` and `InputRichMessage` have no `link_preview_options`.
-
 ### Custom emoji
 
 The formatting rules allow custom emoji for bots that purchased additional usernames on
@@ -504,7 +503,7 @@ in it, so bind media by `file_id`:
 
 ### Known bugs
 
-Practitioner reports, status checked on 2026-10-30. Details:
+Practitioner reports, status checked on 2026-12-02. Details:
 [reference](../../reference/rich-messages-spec.md#known-bugs).
 
 - **Custom emoji lost on edit.** `editMessageText` with `rich_message` returns `ok: true` and
@@ -536,9 +535,6 @@ Practitioner reports, status checked on 2026-10-30. Details:
 | Putting an `InputMedia*` caption inside a direct media block | Put the caption on `InputRichBlockPhoto` / `Video` / `Audio` / `Document` |
 | Putting `<img>` or `<video>` inline in `<p>` | Move media to its own block, outside `<p>` |
 | Adding block elements inside `<td>` | Only inline tags inside table cells |
-| Using `RichBlockThinking` in `sendRichMessage` | `thinking` is valid only in `sendRichMessageDraft` |
-| Calling `sendRichMessageDraft` with `@username` | Use numeric `chat_id` (Integer) |
-| Sending `text` and `rich_message` together in `editMessageText` | Pass exactly one |
 | Forgetting to call `sendRichMessage` after streaming | Draft expires after 30 s — always finalize with full message |
 | Assuming a narrower fixed map zoom range | Outgoing InputRichBlockMap.zoom is optional and ranges **0–24** |
 | Using `skip_entity_detection` for manual link formatting | Set it to `true` to prevent double-detection when you already mark up URLs manually |

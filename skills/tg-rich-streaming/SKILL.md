@@ -9,7 +9,7 @@ license: MIT
 Stream AI-generated text into a Telegram private chat with native draft animation and a "thinking" indicator — the same UX as ChatGPT or Claude, directly inside the bot.
 
 Sending requires network access to `api.telegram.org` and `TELEGRAM_BOT_TOKEN`.
-Checked against the official docs on 2026-10-30: Bot API 10.3 (latest, August 24, 2026). Nothing here was run against a live bot.
+Checked against the official docs on 2026-12-02: Bot API 10.5 (latest, November 22, 2026). Nothing here was run against a live bot.
 
 | Method | Content | Since | Finalize with |
 |---|---|---|---|
@@ -23,7 +23,7 @@ files or upload by URL, so media in a draft must already have a `file_id`.
 
 ## Core pattern
 
-Four mandatory steps. Skip step 3 and the draft disappears after ~30 seconds.
+Open the draft, update it, finalize it; steps 1–3 are mandatory, and without step 3 the draft disappears after ~30 seconds. Step 4 is optional: edit the permanent message only when its content changes.
 
 ### Step 1 — open draft with Thinking block
 
@@ -87,7 +87,7 @@ POST /sendRichMessage
 }
 ```
 
-### Step 4 — edits after finalization
+### Step 4 — edits after finalization (optional)
 
 Use `editMessageText` with the `rich_message` parameter to update the permanent message later (corrections, appended content, etc.).
 
@@ -137,20 +137,21 @@ POST /sendMessageDraft
 ## Topics in private chats
 
 `message_thread_id` targets a topic when the bot has forum topic mode enabled in private chats.
-`getMe` reports it in `has_topics_enabled`. Check two things before you turn it on:
+Since Bot API 10.5 `getMe` returns `BotFullInfo`, and the mode is in its `has_topics_enabled`,
+`allows_users_to_create_topics` and `has_topic_sidebar`; the bot switches them itself with
+`setMySettings` (`tg-bot-ops`). Check two things before you turn it on:
 
-- **Money.** Under the [Bot Developer Terms](https://telegram.org/tos/bot-developers), §6.2.6, all
-  Telegram Stars purchases in a bot with topics in private chats enabled carry a non-refundable
-  15% fee, withheld by Telegram while the option stays on. A bot that sells for Stars pays it on
-  every purchase.
+- **Money.** Topics in private chats put a fee on every Stars purchase in the bot while they
+  stay on: see the topics fee in
+  [`tg-stars-payments/references/stars-economics.md`](../tg-stars-payments/references/stars-economics.md).
 - **Dead topics.** `createForumTopic` can succeed while the new topic answers
   "message thread not found" to every bot write and `TOPIC_ID_INVALID` to `deleteForumTopic`:
   [tdlib #905](https://github.com/tdlib/telegram-bot-api/issues/905) (practitioner report, filed
-  2026-09-29, open on 2026-10-30, three episodes across several hundred topics). Handle the failed first write
-  and create a replacement topic.
+  2026-09-29, closed as completed on 2026-11-10, yet reproduced again on 2026-11-16). Handle the
+  failed first write and create a replacement topic.
 
-Whether streaming needs topics, the sources disagree. Terms §6.2.6 still ties "the streaming of
-message drafts" to topics in private chats and the 15% fee; the
+Whether streaming needs topics, the sources disagree. [Terms §6.2.6](https://telegram.org/tos/bot-developers) still ties "the streaming of
+message drafts" to topics in private chats and their fee; the
 [Bot API 9.5 changelog](https://core.telegram.org/bots/api-changelog) allowed all bots to use
 `sendMessageDraft`. Follow the changelog for the method, and read §6.2.6 before enabling topics on
 a selling bot. Neither was tested live.
@@ -205,7 +206,7 @@ sendRichMessageDraft  POST /bot<TOKEN>/sendRichMessageDraft
   keep_on_stop       Boolean   optional — keep the draft briefly after stop
 
 sendRichMessage       POST /bot<TOKEN>/sendRichMessage
-  chat_id        Integer or String   required
+  chat_id        Integer or String   required, except for an ephemeral reply to a callback
   rich_message   InputRichMessage    required
   → returns Message (use .message_id for edits)
 
@@ -222,4 +223,4 @@ editMessageText       POST /bot<TOKEN>/editMessageText
 ## Related
 
 - [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md) — full block & inline type reference
-- [`../../reference/rich-messages-spec.md`](../../reference/rich-messages-spec.md) — core Bot API 10.3 reference
+- [`../../reference/rich-messages-spec.md`](../../reference/rich-messages-spec.md) — Rich Message API reference

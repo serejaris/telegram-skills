@@ -1,6 +1,6 @@
 ---
 name: tg-rich-digest
-description: "Use when sending daily or weekly digests, community summaries, status reports, newsletters, or channel articles through a Telegram bot as one structured rich message instead of a wall of plain text. Covers both the flat digest layout and the preview + collapsed full version layout for long editions, plus media as evidence and a preflight gate before publishing. Triggers: \"send weekly digest\", \"post summary to channel\", \"newsletter via bot\", \"community report\", \"daily status update\", \"publish article to channel\", \"format report as rich message\"."
+description: "Use when composing a daily or weekly digest, community summary, newsletter, or channel article from source material and sending it through a Telegram bot as one structured rich message. Covers the flat digest layout and the preview + collapsed full version layout for long editions, media as evidence, and a preflight gate before publishing. Triggers: \"send weekly digest\", \"post summary to channel\", \"newsletter via bot\", \"publish article to channel\"."
 license: MIT
 ---
 
@@ -10,9 +10,7 @@ Send a digest or report as a single structured Telegram Rich Message (Bot API 10
 
 ## Overview
 
-A digest is a structured document, not a wall of text. Rich Messages let you organize it with real headings, lists, collapsible sections, and embedded media — readable on any screen, no HTML page required.
-
-This skill covers the **digest/report pattern** specifically. For the complete block reference see [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md). To convert an existing Markdown report see [`../tg-markdown-to-rich/SKILL.md`](../tg-markdown-to-rich/SKILL.md).
+This skill covers the **digest/report pattern** specifically. For block types and sending see [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md). To convert an existing Markdown report see [`../tg-markdown-to-rich/SKILL.md`](../tg-markdown-to-rich/SKILL.md).
 
 ---
 
@@ -136,29 +134,9 @@ Add `open` attribute (`<details open>`) only for critical content that should be
 <hr/>
 ```
 
-### Photo collage
+### Media
 
-Public **HTTP or HTTPS URLs** can be used directly. For Telegram `file_id` values or uploads,
-use `tg://photo?id=...`, `tg://video?id=...`, or `tg://audio?id=...` plus
-`InputRichMessage.media`.
-
-```html
-<tg-collage>
-  <figure><img src="https://example.com/photos/meetup-1.jpg"/><figcaption>Berlin meetup · June 10<cite>Photo: @photo_credit</cite></figcaption></figure>
-  <img src="https://example.com/photos/meetup-2.jpg"/>
-  <img src="https://example.com/photos/meetup-3.jpg"/>
-</tg-collage>
-```
-
-Mix `<img>` and `<video src="https://...">` inside `<tg-collage>` freely. Wrap in `<details>` when photos are supplemental.
-
-### Map embed
-
-```html
-<tg-map lat="52.5200" long="13.4050" zoom="15"/>
-```
-
-`zoom` must be 13–20.
+Collages, slideshows and maps: see [Media Patterns](#media-patterns).
 
 ### Footer
 
@@ -209,9 +187,9 @@ Rules that hold up in practice:
   with their numbers, and as noise when they are stacked at the end.
 - **Give every binding its metadata** (`duration`, `performer`, `title` for audio) — see
   [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md#captions-and-player-metadata).
-- **One message per edition.** Rich messages hold up to 50 media bindings; a follow-up post
-  with "here are the screenshots I forgot" splits the artifact and cannot be edited into the
-  original.
+- **One message per edition.** A rich message holds up to 50 media attachments; add a
+  forgotten screenshot by editing the original post (`editMessageText` with its `message_id`)
+  rather than with a follow-up post that splits the artifact.
 
 ### Photo collage
 
@@ -257,7 +235,7 @@ Wrap a collage in `<details>` when photos are supplemental and should not domina
 
 ### Map embed — event location
 
-One static location tile, no interactive markers. `zoom` must be 13–20.
+One static location tile, no interactive markers. `zoom` is optional, 0–24.
 
 ```html
 <tg-map lat="52.5200" long="13.4050" zoom="15"/>
@@ -272,12 +250,11 @@ One static location tile, no interactive markers. `zoom` must be 13–20.
 | Max UTF-8 characters (incl. alt-text, formulas) | **32 768** |
 | Max blocks (all nested: list items, table rows, details content, quotation blocks) | **500** |
 | Max nesting levels | **16** |
-| Max media attachments (photos + videos + audio) | **50** |
+| Max media attachments in total, direct URLs and `tg://` references alike | **50** |
 | Max table columns | **20** |
 
-In the preview + full version layout one more budget applies, and it is the one that
-actually binds: **~500 visible characters before `<details>`**, no paragraph over ~220. The
-API limits above are generous; the feed card is not.
+In the preview + full version layout the preview budget from [Layout choice](#layout-choice-flat-digest-vs-preview--full-version)
+is the one that actually binds. The API limits above are generous; the feed card is not.
 
 ### Counting blocks
 
@@ -287,30 +264,30 @@ Every `items` entry in a list counts as one block. Every `blocks` entry inside `
 
 When a digest is near limits, cut in this order:
 
-1. **Trim details content first.** Move excess links to a follow-up message or external page.
+1. **Trim details content first.** Move excess links to an external page.
 2. **Reduce list depth.** Flatten nested lists to a single level.
-3. **Split into two messages.** End message 1 with a divider + `"Continued →"` footer; open message 2 with a heading `"(continued)"`.
-4. **Drop media last.** Collage/slideshow consume both block budget and media budget — remove if text is the priority.
+3. **Drop media.** Collage/slideshow consume both block budget and media budget — remove if text is the priority.
+4. **Split into numbered parts, last resort.** Only when the edition still exceeds an API limit: end part 1 with a divider + `"Continued →"` footer; open part 2 with a heading `"(continued)"`.
 
-Pre-calculate block count before sending: count top-level blocks + sum of all nested arrays.
+Pre-calculate the block count before sending: count blocks recursively, including list items, table rows and blocks inside details and quotations. `RichText` fragments inside a block are not blocks.
 
 ---
 
 ## Preflight gate
 
 A digest published on a schedule needs a check that runs without taste. Everything below is
-mechanically verifiable, and each one has a failure mode that only shows up after the post
-is live and uneditable:
+mechanically verifiable, and each one has a failure mode that readers see the moment the post
+is live:
 
 | Check | Why |
 |---|---|
 | Preview under the visible-character budget | Otherwise the feed truncates the preview itself |
-| Exactly one `<details>`, sign-off inside it | A trailing fragment after the closing tag |
-| Every `tg://…?id=` bound, every binding referenced | Silent missing media, or a renamed id |
+| Preview + full version: exactly one closed `<details>`, sign-off inside it. Flat digest: `<details>` optional | A trailing fragment after the closing tag |
+| Every `tg://photo`, `tg://video`, `tg://document`, `tg://audio` reference with an `id` bound, every binding referenced | Silent missing media, or a renamed id |
 | Every `attach://` name present in the manifest, file on disk | Send fails at upload time |
 | Blank line before `---` | Markdown reads the rule as a heading underline and turns the paragraph above it into an `<h2>` |
 | Bare `@handle` only for Telegram usernames | Telegram links any `@word` as a Telegram user; external handles must be full URLs |
-| Every outbound link resolves | A 404 in a published digest cannot be fixed by editing |
+| Every outbound link resolves | Readers hit the 404 before you fix it with `editMessageText` |
 | Not a duplicate of a previous edition | Scheduled pipelines re-publish on retry |
 
 Run it as a script with a non-zero exit code, before the send, on every edition. Splitting
@@ -330,14 +307,14 @@ Minimal call (raw HTTP):
 curl -s -X POST "https://api.telegram.org/bot$BOT_TOKEN/sendRichMessage" \
   -H "Content-Type: application/json" \
   -d '{
-    "chat_id": $CHAT_ID,
+    "chat_id": "@your_channel",
     "rich_message": {
       "markdown": "## Weekly Digest\n\nLead paragraph.\n\n### Top Topics\n\n- Item one\n- Item two\n\n---\n\n<footer>Issue #1 · 2026-06-15</footer>"
     }
   }'
 ```
 
-For channels pass `chat_id` as `"@channelname"`. The bot must have permission to send the relevant media types if the digest includes photos or video.
+For a private chat or group pass the numeric `chat_id` instead. The bot must have permission to send the relevant media types if the digest includes photos or video.
 
 ---
 
@@ -353,6 +330,6 @@ Rich Message rendering on older Telegram clients is **not documented by Telegram
 
 ## Related Skills
 
-- [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md) — complete block and inline type reference
+- [`../tg-rich-messages/SKILL.md`](../tg-rich-messages/SKILL.md) — block types, media bindings, sending
 - [`../tg-markdown-to-rich/SKILL.md`](../tg-markdown-to-rich/SKILL.md) — convert existing Markdown into a rich message
-- [`../../reference/rich-messages-spec.md`](../../reference/rich-messages-spec.md) — canonical API spec (Bot API 10.3)
+- [`../../reference/rich-messages-spec.md`](../../reference/rich-messages-spec.md) — Rich Message API reference, including every `RichText` type

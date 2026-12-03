@@ -10,7 +10,7 @@ The photo carries the text in a caption, so the visible text must fit in 1024 ch
 {
   "chat_id": "@your_channel",
   "photo": "https://example.com/release.jpg",
-  "caption": "<b>Release 2.0 is out</b>\n\nFaster sync and a new export.\n\n<blockquote expandable>Sync now runs in the background. Export writes CSV and JSON.</blockquote>\n\nGo live: <tg-time unix=\"1798761600\" format=\"wDT\">Friday</tg-time>\n<a href=\"https://example.com/changelog\">Changelog</a>",
+  "caption": "<b>Release 2.0 is out</b>\n\nFaster sync and a new export.\n\n<blockquote expandable>Sync now runs in the background. Export writes CSV and JSON.</blockquote>\n\nGo live: <tg-time unix=\"1798761600\" format=\"wDt\">January 1, 2027, 00:00 UTC</tg-time>\n<a href=\"https://example.com/changelog\">Changelog</a>",
   "parse_mode": "HTML",
   "show_caption_above_media": true
 }
@@ -22,7 +22,7 @@ The photo carries the text in a caption, so the visible text must fit in 1024 ch
 {
   "chat_id": "@your_channel",
   "rich_message": {
-    "html": "<h2>Release 2.0 is out</h2><img src=\"https://example.com/release.jpg\"/><p>Faster sync and a new export.</p><ul><li>Sync now runs in the background.</li><li>Export writes CSV and JSON.</li></ul><p>Go live: <tg-time unix=\"1798761600\" format=\"wDT\">Friday</tg-time></p><p><a href=\"https://example.com/changelog\">Changelog</a></p>"
+    "html": "<h2>Release 2.0 is out</h2><img src=\"https://example.com/release.jpg\"/><p>Faster sync and a new export.</p><ul><li>Sync now runs in the background.</li><li>Export writes CSV and JSON.</li></ul><p>Go live: <tg-time unix=\"1798761600\" format=\"wDt\">January 1, 2027, 00:00 UTC</tg-time></p><p><a href=\"https://example.com/changelog\">Changelog</a></p>"
   }
 }
 ```

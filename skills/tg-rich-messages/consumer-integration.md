@@ -67,7 +67,7 @@ Create with `sendRichMessage`. Store the acknowledged Bot API `message_id` priva
 
 Acknowledge callbacks separately. Verify caller ownership, screen message ID and state before editing; old buttons must not apply the latest cached answer to an unrelated screen. Navigation can use cached content without repeating expensive work. A generation request and a navigation action need separate application rate/quota rules.
 
-A timeout, 429 or 5xx can leave delivery unknown. Do not assume nothing was sent, duplicate blindly, or fall back by sending another message. An HTML fallback can be an explicit product path after a definite unsupported-method/payload rejection; preserve complete JSON and escape dynamic HTML text. A validation error is local and has no delivery side effect.
+A timeout or 5xx leaves an unknown delivery outcome; a 429 with `retry_after` was not applied (`tg-bot-ops`). Do not assume nothing was sent, duplicate blindly, or fall back by sending another message. An HTML fallback can be an explicit product path after a definite unsupported-method/payload rejection; preserve complete JSON and escape dynamic HTML text. A validation error is local and has no delivery side effect.
 
 For a local diagram, use multipart/form-data in the same authorized send or edit call: JSON-serialize `rich_message` and `reply_markup` into form fields, include the target fields, and attach the PNG under exactly the name after `attach://`. Bind only packaged/allowlisted files. An ordinary chat message can be edited with new files; inline messages have stricter upload restrictions. Do not create a separate visible upload message just to obtain a file ID.
 
