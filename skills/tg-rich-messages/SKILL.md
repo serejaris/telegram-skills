@@ -544,3 +544,5 @@ Practitioner reports, status checked on 2026-12-02. Details:
 ## Full spec
 
 All types, all fields, all format details: [`../../reference/rich-messages-spec.md`](../../reference/rich-messages-spec.md)
+
+Guide (in Russian): [Telegram skills для Claude Code и Codex: библиотека для бота](https://sereja.tech/blog/telegram-skills-claude-code/)
