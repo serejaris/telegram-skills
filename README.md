@@ -1,8 +1,11 @@
 # Telegram Skills for AI Agents
 
+[![en](https://img.shields.io/badge/lang-en-blue.svg)](README.md)
+[![ru](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
+
 **Telegram skills** are [Agent Skills](https://agentskills.io) (folders with a `SKILL.md` file) that teach an AI coding agent such as Claude Code, Codex CLI or Cursor to build and run Telegram bots on the Telegram Bot API. There is one skill per job: Rich Messages (tables, collages, maps, details blocks), streaming AI replies, interactive HTML widgets, polls and quizzes, sticker packs, channel digests, Mini App launch, auth and UI, Telegram Stars payments, bot operations, and a map of what a bot can't do. Each skill carries limits and payloads checked against the official docs on a stated date, plus dependency-free helpers with tests. Bot API examples use raw HTTP, so no bot framework is required; the poll and sticker skills also cover a user account over MTProto.
 
-Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.tech/blog/telegram-skills-claude-code/).
+Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.tech/blog/telegram-skills-claude-code/) · Русская версия: [README.ru.md](README.ru.md).
 
 ## Skills
 
@@ -82,6 +85,12 @@ Polls (Bot API 9.1–10.1): up to 12 options, a 1024-char description with media
 
 - [`reference/rich-messages-spec.md`](reference/rich-messages-spec.md) — Rich Message API reference: limits, block types, changes up to Bot API 10.5
 - Official: [Bot API docs](https://core.telegram.org/bots/api) · [changelog](https://core.telegram.org/bots/api-changelog) · demo bot [@RichTextDemoBot](https://t.me/RichTextDemoBot)
+
+## По-русски
+
+15 открытых скиллов для Claude Code, Codex CLI и Cursor под **Telegram Bot API 10.5**: rich-сообщения (`sendRichMessage`), стриминг ответов LLM, HTML-виджеты (`sendWidget`), опросы, стикерпаки, запуск и интерфейс Telegram Mini Apps, оплата через Telegram Stars и работа бота в проде.
+
+Полное описание на русском лежит в [README.ru.md](README.ru.md). Разборы и живые примеры на [sereja.tech](https://sereja.tech/): [библиотека скиллов Telegram](https://sereja.tech/blog/telegram-skills-claude-code/) и [виджеты в сообщениях Telegram](https://sereja.tech/blog/vidzhety-v-soobshcheniyah-telegram/).
 
 ## License
 
