@@ -1,6 +1,6 @@
 ---
 name: tg-markdown-to-rich
-description: "Use when converting an existing Markdown file or stdin into a Telegram Rich Message (InputRichMessage.markdown) for sendRichMessage, including file_id, URL, and multipart upload media bindings. Triggers: \"send markdown to Telegram\", \"convert doc to rich message\", \"telegram rich message from file\"."
+description: "Use when converting an existing Markdown file or stdin into a Telegram Rich Message (InputRichMessage.markdown) for sendRichMessage, including file_id, URL, and multipart upload media bindings."
 license: MIT
 ---
 
