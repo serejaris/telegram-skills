@@ -1,6 +1,6 @@
 ---
 name: tg-rich-digest
-description: "Use when composing a daily or weekly digest, community summary, newsletter, or channel article from source material and sending it through a Telegram bot as one structured rich message. Covers the flat digest layout and the preview + collapsed full version layout for long editions, media as evidence, and a preflight gate before publishing. Triggers: \"send weekly digest\", \"post summary to channel\", \"newsletter via bot\", \"publish article to channel\"."
+description: "Use when composing a daily or weekly digest, community summary, newsletter, or channel article from source material and sending it through a Telegram bot as one structured rich message. Covers the flat digest layout and the preview + collapsed full version layout for long editions, media as evidence, and a preflight gate before publishing."
 license: MIT
 ---
 

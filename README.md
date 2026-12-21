@@ -3,7 +3,7 @@
 [![en](https://img.shields.io/badge/lang-en-blue.svg)](README.md)
 [![ru](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
 
-**Telegram skills** are [Agent Skills](https://agentskills.io) (folders with a `SKILL.md` file) that teach an AI coding agent such as Claude Code, Codex CLI or Cursor to build and run Telegram bots on the Telegram Bot API. There is one skill per job: Rich Messages (tables, collages, maps, details blocks), streaming AI replies, interactive HTML widgets, polls and quizzes, sticker packs, channel digests, Mini App launch, auth and UI, Telegram Stars payments, bot operations, and a map of what a bot can't do. Each skill carries limits and payloads checked against the official docs on a stated date, plus dependency-free helpers with tests. Bot API examples use raw HTTP, so no bot framework is required; the poll and sticker skills also cover a user account over MTProto.
+**Telegram skills** are [Agent Skills](https://agentskills.io) (folders with a `SKILL.md` file) that teach an AI coding agent such as Claude Code, Codex CLI or Cursor to build and run Telegram bots on the Telegram Bot API. There is one skill per job: Rich Messages (tables, collages, maps, details blocks), streaming AI replies, interactive HTML widgets, polls and quizzes, sticker packs, round video messages (video notes), channel digests, Mini App launch, auth and UI, Telegram Stars payments, bot operations, and a map of what a bot can't do. Each skill carries limits and payloads checked against the official docs on a stated date, plus dependency-free helpers with tests. Bot API examples use raw HTTP, so no bot framework is required; the poll, sticker and video note skills also cover a user account over MTProto.
 
 Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.tech/blog/telegram-skills-claude-code/) · Русская версия: [README.ru.md](README.ru.md).
 
@@ -20,6 +20,7 @@ Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.t
 | [`tg-operator-cards`](skills/tg-operator-cards/SKILL.md) | Cards a bot sends to its own operator about one event (payment, order, enrollment): outcome and person on the first line, one fact per line, warning in place of the normal line, decision footer, escaped dynamic text |
 | [`tg-widgets`](skills/tg-widgets/SKILL.md) | Interactive HTML message widgets (HTML bubbles, `sendWidget`): how to write them by Telegram's docs, limits, input, state, which chats accept a widget in production |
 | [`tg-sticker-pack`](skills/tg-sticker-pack/SKILL.md) | Static stickers from a meme frame or video: cutout, caption on top (WordArt, Impact, tags), offline format check, publishing through @Stickers from a user account or `createNewStickerSet` from a bot |
+| [`tg-video-notes`](skills/tg-video-notes/SKILL.md) | Round video messages (video notes, "кружки"): a talking 3D character rendered from code or a clip cut to a square, lip sync from TTS timestamps, offline MP4 check, sending from a bot with `sendVideoNote` or from a user account as a reply |
 | [`tg-miniapp-launch-auth`](skills/tg-miniapp-launch-auth/SKILL.md) | Open a Mini App and trust its user: launch paths, `startapp`, `initData` by HMAC and Ed25519, version gating, origin protection, test environment |
 | [`tg-miniapp-ui`](skills/tg-miniapp-ui/SKILL.md) | Build a Mini App interface: theme, safe areas, fullscreen, bottom buttons, haptics, performance, client bugs by platform |
 | [`tg-stars-payments`](skills/tg-stars-payments/SKILL.md) | Sell digital goods for Stars from a bot or Mini App: invoices, pre-checkout, crediting by `telegram_payment_charge_id` with an atomic delivery claim, refunds, subscriptions, paid media, dated payout figures |
@@ -88,7 +89,7 @@ Polls (Bot API 9.1–10.1): up to 12 options, a 1024-char description with media
 
 ## По-русски
 
-15 открытых скиллов для Claude Code, Codex CLI и Cursor под **Telegram Bot API 10.5**: rich-сообщения (`sendRichMessage`), стриминг ответов LLM, HTML-виджеты (`sendWidget`), опросы, стикерпаки, запуск и интерфейс Telegram Mini Apps, оплата через Telegram Stars и работа бота в проде.
+16 открытых скиллов для Claude Code, Codex CLI и Cursor под **Telegram Bot API 10.5**: rich-сообщения (`sendRichMessage`), стриминг ответов LLM, HTML-виджеты (`sendWidget`), опросы, стикерпаки, кружки (`sendVideoNote`), запуск и интерфейс Telegram Mini Apps, оплата через Telegram Stars и работа бота в проде.
 
 Полное описание на русском лежит в [README.ru.md](README.ru.md). Разборы и живые примеры на [sereja.tech](https://sereja.tech/): [библиотека скиллов Telegram](https://sereja.tech/blog/telegram-skills-claude-code/) и [виджеты в сообщениях Telegram](https://sereja.tech/blog/vidzhety-v-soobshcheniyah-telegram/).
 
