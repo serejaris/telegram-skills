@@ -6,7 +6,7 @@ license: MIT
 
 # tg-video-notes
 
-Telegram round video message (video note, «кружок») = square MP4, client shows it in a circle. Skill: make one from code or a clip, check offline, send from bot or user account.
+Telegram round video message (video note, "кружок") = square MP4, client shows it in a circle. Skill: make one from code or a clip, check offline, send from bot or user account.
 
 Checked 2026-12-21: Bot API 10.5 `sendVideoNote`, `VideoNote`; MTProto `documentAttributeVideo`, `inputMediaUploadedDocument`; client config `round_video_encoding`. Run end to end same day: three.js 3D head saying one word → 640 px note → reply from user account via Telethon 1.46 → server copy read back: `round_message: true`, `nosound: false`, thumbs built by server.
 
@@ -19,7 +19,7 @@ Checked 2026-12-21: Bot API 10.5 `sendVideoNote`, `VideoNote`; MTProto `document
 | Side | official clients encode 384 px (a client-recorded note seen at 400); keep even, ≤ 640 | config `round_video_encoding.diameter` |
 | Duration | ≤ 60 s | Bot API "up to 1 minute" |
 | Bitrate, bytes | clients: 1000 kbps video, 64 kbps audio, ≤ 12 582 912 B | config `round_video_encoding` |
-| Caption | none | — |
+| Caption | none | Bot API: `sendVideoNote` has no `caption` |
 | Bot thumbnail | optional JPEG < 200 kB, ≤ 320 px, multipart only | Bot API `thumbnail` |
 | Bot by URL | unsupported: upload or reuse `file_id` | Bot API |
 
@@ -35,7 +35,7 @@ Checked 2026-12-21: Bot API 10.5 `sendVideoNote`, `VideoNote`; MTProto `document
 ### 3D character from code (ran)
 
 1. **Page.** three.js scene with deterministic `window.bake(t)` → pose at `t`, render, `return canvas.toDataURL('image/png')`; `window.baked = true` when ready. No clock, no `requestAnimationFrame`, seeded RNG. Renderer `preserveDrawingBuffer: true`.
-2. **Voice.** TTS with timestamps, e.g. ElevenLabs `POST /v1/text-to-speech/{voice_id}/with-timestamps` → `alignment.characters` + start/end seconds. Cloned voice only for its owner's account, with consent. ASR each take before render: one «Изи!» take came back «И здесь», next «Изи».
+2. **Voice.** TTS with timestamps, e.g. ElevenLabs `POST /v1/text-to-speech/{voice_id}/with-timestamps` → `alignment.characters` + start/end seconds. Cloned voice only for its owner's account, with consent. ASR each take before render: one "Изи!" take came back "И здесь", next "Изи".
 3. **Lip sync.** `python3 scripts/visemes.py tts.json --offset 0.45 > mouth.json` → `[t, open, spread]` keys: `а/a` open, `и/i/e` spread, `з/с/s/z` teeth together, `м/б/п/m/b/p` closed. Smoothstep between keys in scene. `--offset` = where audio starts in video.
 4. **Bake.** `uv run --with playwright python scripts/bake.py page.html frames/ --size 1280 --fps 30 --dur 3.4`. SwiftShader, no GPU: 102 frames at 1280 px ≈ 150 s on laptop CPU. Render 2×, downscale = cheap AA for hair.
 5. **Fixes that mattered:**
