@@ -170,3 +170,5 @@ To put a widget in front of a group, forum topic or channel audience today, post
 | [`night-deploy-pixel.html`](examples/night-deploy-pixel.html) | 4086 |
 | [`night-deploy-textmode.html`](examples/night-deploy-textmode.html) | 4071 |
 | [`textmode-panel.html`](examples/textmode-panel.html) | 2134 |
+
+Guide (in Russian): [Виджет в Telegram: что это и чем отличается от мини-аппа](https://sereja.tech/blog/vidzhety-v-soobshcheniyah-telegram/)
