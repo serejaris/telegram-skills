@@ -107,7 +107,7 @@ Two failure modes this shape avoids, both reported in libraries in 2026:
 - **Stale multipart.** Retrying a consumed upload fails with "media not found" ([grammY #862](https://github.com/grammyjs/grammY/issues/862), fixed 2026-01-16). The factory rebuilds the body each attempt.
 - **Pause lifted early.** A shared event let any finishing request end the `RetryAfter` pause ([PTB #5338](https://github.com/python-telegram-bot/python-telegram-bot/issues/5338), closed 2026-09-13). `FloodGate` ends a pause by clock only. aiogram has no built-in rate limiter yet ([#1875](https://github.com/aiogram/aiogram/issues/1875), open on 2026-10-30).
 
-Scope the gate by chat for sends, and by bot for a broadcast. For bulk, a queue at 30 per second or fewer is cheaper than handling 429s.
+Scope the gate by chat for sends, and by bot for a broadcast. For bulk, a queue at 30 per second or fewer is cheaper than handling 429s. Never shard a broadcast across proxy or user-supplied bot tokens to bypass rate limits: [Bot Developer Terms § 5.2(f)](https://telegram.org/tos/bot-developers) prohibit rate-limit circumvention, and § 10 warns that violations may permanently ban the owner's personal Telegram account and affiliated channels. When running a user or client session over MTProto alongside or instead of a bot, follow [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md).
 
 ### Paid broadcasts
 

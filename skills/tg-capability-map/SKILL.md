@@ -11,7 +11,7 @@ A map with no code. Absence from Bot API was established from the [method list](
 ## How to use
 
 1. Find the row. A bot can do only what the **Bot API** column shows.
-2. A row with "no" in that column is off the table for a bot: name the alternative (a person in the client, or an account session) in your plan.
+2. A row with "no" in that column is off the table for a bot: name the alternative (a person in the client, or an account session; see [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md) before running an MTProto session) in your plan.
 3. Open the address when the answer decides the work.
 
 ## Bot API only reads or partly reaches it

@@ -17,7 +17,7 @@ Checked 2026-12-30: Bot API 10.5 `postStory`, `InputStoryContentVideo`, `InputSt
 | Personal account (`me`) | `postStory` only for a managed Business account (`can_manage_stories`) | `stories.sendStory` (`peer=InputPeerSelf()` or own user entity; Telegram Premium gives daily quota) |
 | Channel / supergroup | No (`postStory` does not publish to channels or groups) | `stories.sendStory` (`peer=InputPeerChannel`); needs admin right `post_stories` and active boosts (`stories.canSendStory`) |
 
-Check quota before uploading: call `stories.canSendStory(peer=...)` first.
+Check quota before uploading: call `stories.canSendStory(peer=...)` first. When running an account session over MTProto, follow [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md) for exclusive `.session` locking, `InputPeer` caching, and `420` / `FROZEN_METHOD_INVALID` / `AUTH_KEY_DUPLICATED` safety.
 
 ## Video format (verified live)
 

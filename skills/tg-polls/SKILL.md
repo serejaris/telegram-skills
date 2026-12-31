@@ -102,6 +102,8 @@ poll = Poll(id=0, hash=0, question=TextWithEntities(text=question, entities=[]),
 await client.send_file(chat, InputMediaPoll(poll=poll), caption=post_text)  # caption = description
 ```
 
+When running a user account session over MTProto, follow [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md) for `.session` locking, `InputPeer` caching, and `420` / `FROZEN_METHOD_INVALID` transport guards.
+
 ## Before sending
 
 1. Preview in your own chat (Saved Messages or a bot DM), then send to the audience.

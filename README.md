@@ -28,6 +28,7 @@ Guide (in Russian): [Telegram skills for Claude Code and Codex](https://sereja.t
 | [`tg-classic-messages`](skills/tg-classic-messages/SKILL.md) | Ordinary bot messages: limits, HTML and MarkdownV2 escaping, quotes, live dates in the reader's timezone, one `primary` button, link previews, captions, albums, upload sizes, editing and deleting; when to choose rich instead |
 | [`tg-capability-map`](skills/tg-capability-map/SKILL.md) | What a bot can do, what lives only in the client or MTProto, and what not to promise; every row dated with an address |
 | [`tg-bot-ops`](skills/tg-bot-ops/SKILL.md) | Running a bot: webhook or polling, `allowed_updates`, secret token, bot settings from code (`setMySettings`, `getMe`, callback mode, `botinvite` links), 429 and `retry_after`, file retries, lost and poison updates, `t.me` outages, local server |
+| [`tg-mtproto-ops`](skills/tg-mtproto-ops/SKILL.md) | Running a user or client MTProto session safely: `420 FLOOD_WAIT_X` vs non-retryable `FROZEN_METHOD_INVALID` and `PEER_FLOOD`, `406 AUTH_KEY_DUPLICATED` `.session` locking, `InputPeer` caching vs `contacts.resolveUsername` daily cliff, batch RPCs (100 IDs, 10 album items, `unpinAllMessages`, Takeout), Telethon v1 `_call` traps, positive jitter and batch breathing pauses, offline AST safety linter |
 
 ## Install
 
@@ -90,7 +91,7 @@ Polls (Bot API 9.1–10.1): up to 12 options, a 1024-char description with media
 
 ## По-русски
 
-17 открытых скиллов для Claude Code, Codex CLI и Cursor под **Telegram Bot API 10.5**: rich-сообщения (`sendRichMessage`), стриминг ответов LLM, HTML-виджеты (`sendWidget`), опросы, стикерпаки, кружки (`sendVideoNote`), сторис (`stories.sendStory` / `postStory`), запуск и интерфейс Telegram Mini Apps, оплата через Telegram Stars и работа бота в проде.
+18 открытых скиллов для Claude Code, Codex CLI и Cursor под **Telegram Bot API 10.5** и MTProto: rich-сообщения (`sendRichMessage`), стриминг ответов LLM, HTML-виджеты (`sendWidget`), опросы, стикерпаки, кружки (`sendVideoNote`), сторис (`stories.sendStory` / `postStory`), запуск и интерфейс Telegram Mini Apps, оплата через Telegram Stars, работа бота и защита пользовательских MTProto-сессий в проде.
 
 Полное описание на русском лежит в [README.ru.md](README.ru.md). Разборы и живые примеры на [sereja.tech](https://sereja.tech/): [библиотека скиллов Telegram](https://sereja.tech/blog/telegram-skills-claude-code/) и [виджеты в сообщениях Telegram](https://sereja.tech/blog/vidzhety-v-soobshcheniyah-telegram/).
 

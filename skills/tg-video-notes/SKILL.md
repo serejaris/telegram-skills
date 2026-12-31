@@ -87,6 +87,7 @@ await client.send_file(chat, "note.mp4", video_note=True, reply_to=msg_id, attri
 - Pass attributes explicitly: without `hachoir` Telethon guesses `w=h=1`, `duration=0`.
 - Silent clip: add `nosound_video=True` → stays video, no `documentAttributeAnimated` (GIF). Clip with sound: not needed.
 - No caption, no album. Reply in group: `reply_to` = message id.
+- Account safety over MTProto (exclusive `.session` lock, `InputPeer` cache, `420 FLOOD_WAIT` / `FROZEN_METHOD_INVALID` guard, positive jitter): see [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md).
 
 ## Done
 

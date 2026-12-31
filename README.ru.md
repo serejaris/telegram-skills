@@ -3,11 +3,11 @@
 [![en](https://img.shields.io/badge/lang-en-blue.svg)](README.md)
 [![ru](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
 
-Открытые [Agent Skills](https://agentskills.io) (папки с файлом `SKILL.md`), которые учат Claude Code, Codex CLI и Cursor собирать и поддерживать ботов на **Telegram Bot API 10.5**. Внутри 17 узких скиллов: один скилл закрывает одну задачу.
+Открытые [Agent Skills](https://agentskills.io) (папки с файлом `SKILL.md`), которые учат Claude Code, Codex CLI и Cursor собирать и поддерживать ботов на **Telegram Bot API 10.5** и безопасно вести гибридные MTProto-сессии. Внутри 18 узких скиллов: один скилл закрывает одну задачу.
 
 Примеры работают через прямой HTTP без привязки к фреймворку. Лимиты и форматы запросов сверены с документацией Telegram с датой проверки, хелперы без внешних зависимостей покрыты тестами. Скиллы для опросов, стикеров, кружков и сторис работают и от пользовательского аккаунта через MTProto.
 
-## Все 17 скиллов
+## Все 18 скиллов
 
 | Скилл | Что делает |
 |---|---|
@@ -28,6 +28,7 @@
 | [`tg-classic-messages`](skills/tg-classic-messages/SKILL.md) | Обычные сообщения бота: лимиты, экранирование HTML и MarkdownV2, цитаты, даты в часовом поясе читателя, кнопки, превью ссылок, альбомы и когда переходить на rich |
 | [`tg-capability-map`](skills/tg-capability-map/SKILL.md) | Карта возможностей Telegram: что умеет Bot API, что доступно только через клиент или MTProto, и чего боту обещать нельзя |
 | [`tg-bot-ops`](skills/tg-bot-ops/SKILL.md) | Работа бота в проде: webhook или polling, `allowed_updates`, secret token, настройки через `setMySettings` и `getMe`, `botinvite`-ссылки, 429 и `retry_after`, сбои `t.me`, локальный сервер Bot API |
+| [`tg-mtproto-ops`](skills/tg-mtproto-ops/SKILL.md) | Защита пользовательских MTProto-сессий (Telethon, TDLib): коды `420 FLOOD_WAIT_X`, заморозка `FROZEN_METHOD_INVALID` и `400 PEER_FLOOD`, защита `.session` от `406 AUTH_KEY_DUPLICATED`, кэш `InputPeer` против суточного лимита `contacts.resolveUsername`, пачечные RPC (`100` ID, `10` медиа, `unpinAllMessages`, `Takeout`), обход багов Telethon v1, положительный джиттер с передышками и офлайн AST-линтер |
 
 ## Установка
 
