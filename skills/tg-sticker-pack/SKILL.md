@@ -43,7 +43,7 @@ The owner is the account that talks to @Stickers; the short name needs no bot su
 | next file → emoji … | `/done` |
 | `/publish` → `/skip` (icon) → short name | |
 
-Send the sticker as a file. With Telethon, a `.webp` path goes out as a document, which is what the bot asks for; a `.png` path goes out as a compressed photo unless you pass `force_document=True`. The reply with `t.me/addstickers/<short_name>` means the set is live.
+Send the sticker as a file. With Telethon, a `.webp` path goes out as a document, which is what the bot asks for; a `.png` path goes out as a compressed photo unless you pass `force_document=True`. The reply with `t.me/addstickers/<short_name>` means the set is live. When automating the user account over MTProto, follow [`tg-mtproto-ops`](../tg-mtproto-ops/SKILL.md) for `.session` locking, per-peer pacing with positive jitter, and `420` flood circuit breaking.
 
 ### From a bot: Bot API
 
